@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="login">تسجيل الدخول | Noqti</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="card auth-card">
+            <a href="index.html" class="logo" style="justify-content: center; margin-bottom: 2rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                <span data-i18n="appName">نقطي</span>
+            </a>
+            
+            <h2 id="auth-title" data-i18n="login">تسجيل الدخول</h2>
+            
+            <form id="auth-form">
+                <div class="form-group" id="name-group" style="display: none;">
+                    <label data-i18n="name">الاسم</label>
+                    <input type="text" class="form-control" id="name" data-i18n-placeholder="name" placeholder="الاسم">
+                </div>
+                
+                <div class="form-group">
+                    <label data-i18n="email">البريد الإلكتروني</label>
+                    <input type="email" class="form-control" id="email" data-i18n-placeholder="email" placeholder="البريد الإلكتروني" required>
+                </div>
+                
+                <div class="form-group">
+                    <label data-i18n="password">كلمة المرور</label>
+                    <input type="password" class="form-control" id="password" data-i18n-placeholder="password" placeholder="كلمة المرور" required>
+                    <div id="password-requirements" class="requirements-box" style="display: none; margin-top: 0.5rem; font-size: 0.85rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 0.75rem; background-color: var(--color-bg);">
+                        <p style="margin-bottom: 0.5rem; font-weight: 600;" data-i18n="pwdRequirements">متطلبات كلمة المرور:</p>
+                        <ul style="list-style: none; padding-left: 0;">
+                            <li id="req-length" class="req-item invalid" style="display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.25rem;">
+                                <span class="bullet" style="color: var(--color-error);">✗</span> <span data-i18n="reqLen">8 أحرف على الأقل</span>
+                            </li>
+                            <li id="req-upper" class="req-item invalid" style="display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.25rem;">
+                                <span class="bullet" style="color: var(--color-error);">✗</span> <span data-i18n="reqUpper">حرف كبير واحد على الأقل</span>
+                            </li>
+                            <li id="req-lower" class="req-item invalid" style="display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.25rem;">
+                                <span class="bullet" style="color: var(--color-error);">✗</span> <span data-i18n="reqLower">حرف صغير واحد على الأقل</span>
+                            </li>
+                            <li id="req-digit" class="req-item invalid" style="display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.25rem;">
+                                <span class="bullet" style="color: var(--color-error);">✗</span> <span data-i18n="reqDigit">رقم واحد على الأقل</span>
+                            </li>
+                            <li id="req-special" class="req-item invalid" style="display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.25rem;">
+                                <span class="bullet" style="color: var(--color-error);">✗</span> <span data-i18n="reqSpecial">رمز خاص واحد على الأقل (!@#$%^&*)</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;" id="auth-submit">
+                    <span data-i18n="login">تسجيل الدخول</span>
+                </button>
+            </form>
+            
+            <p class="text-center mt-3">
+                <span id="auth-toggle-text">ليس لديك حساب؟</span>
+                <a href="#" id="auth-toggle" style="color: var(--color-primary); text-decoration: none; font-weight: 600;">
+                    <span id="auth-toggle-link" data-i18n="signup">إنشاء حساب</span>
+                </a>
+            </p>
+            
+            <div class="text-center mt-2">
+                <select class="lang-selector">
+                    <option value="ar">العربية</option>
+                    <option value="fr">Français</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            let isSignup = urlParams.get('signup') === 'true';
+            
+            const authTitle = document.getElementById('auth-title');
+            const nameGroup = document.getElementById('name-group');
+            const authSubmit = document.getElementById('auth-submit');
+            const authToggleText = document.getElementById('auth-toggle-text');
+            const authToggleLink = document.getElementById('auth-toggle-link');
+            const authForm = document.getElementById('auth-form');
+            
+            const passwordInput = document.getElementById('password');
+            const requirementsBox = document.getElementById('password-requirements');
+            const reqLength = document.getElementById('req-length');
+            const reqUpper = document.getElementById('req-upper');
+            const reqLower = document.getElementById('req-lower');
+            const reqDigit = document.getElementById('req-digit');
+            const reqSpecial = document.getElementById('req-special');
+            
+            function validatePasswordInput() {
+                const val = passwordInput.value;
+                
+                const hasLength = val.length >= 8;
+                const hasUpper = /[A-Z]/.test(val);
+                const hasLower = /[a-z]/.test(val);
+                const hasDigit = /[0-9]/.test(val);
+                const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(val);
+                
+                updateReqStatus(reqLength, hasLength);
+                updateReqStatus(reqUpper, hasUpper);
+                updateReqStatus(reqLower, hasLower);
+                updateReqStatus(reqDigit, hasDigit);
+                updateReqStatus(reqSpecial, hasSpecial);
+                
+                return hasLength && hasUpper && hasLower && hasDigit && hasSpecial;
+            }
+            
+            function updateReqStatus(element, isValid) {
+                const bullet = element.querySelector('.bullet');
+                if (isValid) {
+                    element.classList.remove('invalid');
+                    element.classList.add('valid');
+                    element.style.color = 'var(--color-success)';
+                    bullet.textContent = '✓';
+                    bullet.style.color = 'var(--color-success)';
+                } else {
+                    element.classList.remove('valid');
+                    element.classList.add('invalid');
+                    element.style.color = 'var(--color-text-light)';
+                    bullet.textContent = '✗';
+                    bullet.style.color = 'var(--color-error)';
+                }
+            }
+            
+            passwordInput.addEventListener('input', () => {
+                if (isSignup) {
+                    validatePasswordInput();
+                }
+            });
+            
+            function updateAuthMode() {
+                if (isSignup) {
+                    authTitle.textContent = 'إنشاء حساب';
+                    authTitle.setAttribute('data-i18n', 'signup');
+                    nameGroup.style.display = 'block';
+                    authSubmit.querySelector('span').textContent = 'إنشاء حساب';
+                    authSubmit.querySelector('span').setAttribute('data-i18n', 'signup');
+                    authToggleText.textContent = 'لديك حساب بالفعل؟';
+                    authToggleLink.textContent = 'تسجيل الدخول';
+                    authToggleLink.setAttribute('data-i18n', 'login');
+                    requirementsBox.style.display = 'block';
+                    validatePasswordInput();
+                } else {
+                    authTitle.textContent = 'تسجيل الدخول';
+                    authTitle.setAttribute('data-i18n', 'login');
+                    nameGroup.style.display = 'none';
+                    authSubmit.querySelector('span').textContent = 'تسجيل الدخول';
+                    authSubmit.querySelector('span').setAttribute('data-i18n', 'login');
+                    authToggleText.textContent = 'ليس لديك حساب؟';
+                    authToggleLink.textContent = 'إنشاء حساب';
+                    authToggleLink.setAttribute('data-i18n', 'signup');
+                    requirementsBox.style.display = 'none';
+                }
+                updateTranslations();
+            }
+            
+            document.getElementById('auth-toggle').addEventListener('click', (e) => {
+                e.preventDefault();
+                isSignup = !isSignup;
+                updateAuthMode();
+            });
+            
+            authForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                const name = document.getElementById('name').value;
+                
+                if (isSignup && !validatePasswordInput()) {
+                    const failMsg = currentLang === 'ar' ? 'يرجى تلبية جميع متطلبات كلمة المرور.' : (currentLang === 'fr' ? 'Veuillez respecter toutes les exigences de mot de passe.' : 'Please meet all password requirements.');
+                    showNotification(failMsg, 'error');
+                    return;
+                }
+                
+                try {
+                    if (isSignup) {
+                        await window.noqtiAuth.register(name, email, password);
+                    } else {
+                        await window.noqtiAuth.login(email, password);
+                    }
+                    window.location.href = 'dashboard.html';
+                } catch (error) {
+                    let errMsg = error.message;
+                    if (isSignup && error.message.includes('Email already registered')) {
+                        errMsg = currentLang === 'ar' ? 'هذا البريد الإلكتروني مسجل بالفعل.' : (currentLang === 'fr' ? 'Cet e-mail est déjà enregistré.' : 'This email is already registered.');
+                    } else if (error.message.includes('Incorrect email or password') || error.message.includes('401') || error.message.includes('credentials') || error.message.includes('Unauthorized')) {
+                        errMsg = currentLang === 'ar' ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.' : (currentLang === 'fr' ? 'E-mail ou mot de passe incorrect.' : 'Incorrect email or password.');
+                    } else if (error.message.includes('validation')) {
+                        errMsg = currentLang === 'ar' ? 'خطأ في التحقق من البيانات.' : (currentLang === 'fr' ? 'Erreur de validation des données.' : 'Data validation error.');
+                    }
+                    showNotification(errMsg, 'error');
+                }
+            });
+            
+            updateAuthMode();
+        });
+    </script>
+</body>
+</html>
