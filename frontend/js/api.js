@@ -2,7 +2,7 @@
    Noqti - API Helper
    ======================================== */
 
-const API_BASE_URL = 'http://localhost:8000/api';
+const API_BASE_URL = '/api';
 
 // ========================================
 // Helper Functions
@@ -14,7 +14,6 @@ function getAuthToken() {
 async function apiRequest(endpoint, options = {}) {
     const token = getAuthToken();
     const headers = {
-        'Content-Type': 'application/json',
         ...options.headers
     };
     
@@ -41,7 +40,6 @@ async function apiRequest(endpoint, options = {}) {
 // ========================================
 const authAPI = {
     async login(email, password) {
-        // Using form data for OAuth2 compatibility
         const formData = new FormData();
         formData.append('username', email);
         formData.append('password', password);
@@ -63,12 +61,26 @@ const authAPI = {
     async register(userData) {
         return apiRequest('/auth/register', {
             method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(userData)
         });
     },
     
     async getMe() {
         return apiRequest('/users/me');
+    }
+};
+
+// ========================================
+// Classes API
+// ========================================
+const classesAPI = {
+    async getAll() {
+        return apiRequest('/classes');
+    },
+
+    async getOne(id) {
+        return apiRequest(`/classes/${id}`);
     }
 };
 
@@ -112,6 +124,10 @@ const gradeSheetsAPI = {
 const analyticsAPI = {
     async getClassAnalytics(classId) {
         return apiRequest(`/analytics/class/${classId}`);
+    },
+    
+    async getDashboardStats() {
+        return apiRequest('/analytics/dashboard');
     }
 };
 
@@ -179,8 +195,8 @@ const reportsAPI = {
 };
 
 window.authAPI = authAPI;
+window.classesAPI = classesAPI;
 window.gradeSheetsAPI = gradeSheetsAPI;
 window.analyticsAPI = analyticsAPI;
 window.reportsAPI = reportsAPI;
 window.uploadsAPI = uploadsAPI;
-

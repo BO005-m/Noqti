@@ -4,18 +4,27 @@ from jose import JWTError, jwt
 from passlib.context import CryptContext
 from uuid import UUID
 from ..config import get_settings
+import hashlib
 
 settings = get_settings()
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
+def _hash_preprocess(password: str) -> str:
+    # Use SHA-256 to pre-hash the password to avoid bcrypt 72-byte limit
+    # Encode to bytes first, then hash to a hex string (64 characters)
+    return hashlib.sha256(password.encode('utf-8')).hexdigest()
+
+
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+    preprocessed = _hash_preprocess(plain_password)
+    return pwd_context.verify(preprocessed, hashed_password)
 
 
 def get_password_hash(password: str) -> str:
-    return pwd_context.hash(password)
+    preprocessed = _hash_preprocess(password)
+    return pwd_context.hash(preprocessed)
 
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:

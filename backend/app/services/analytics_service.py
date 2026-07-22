@@ -6,6 +6,7 @@ from ..models.class_ import Class
 from ..models.student import Student
 from ..models.grade import Grade
 from ..models.grade_sheet import GradeSheet
+from ..models.user import User
 
 
 def get_class_analytics(db: Session, class_id: UUID) -> Dict[str, Any]:
@@ -71,4 +72,28 @@ def get_class_analytics(db: Session, class_id: UUID) -> Dict[str, Any]:
             {"id": s[0], "name": s[1], "avg_score": round(s[2], 2)}
             for s in sorted_students[-5:]
         ]
+    }
+
+def get_dashboard_summary(db: Session, current_user: User) -> Dict[str, Any]:
+    classes = db.query(Class).filter(Class.teacher_id == current_user.id).all()
+    class_ids = [c.id for c in classes]
+
+    if not class_ids:
+        return {
+            "total_classes": 0,
+            "total_students": 0,
+            "processed_sheets": 0
+        }
+
+    total_students = db.query(Student).filter(Student.class_id.in_(class_ids)).count()
+
+    processed_sheets = db.query(GradeSheet).filter(
+        GradeSheet.class_id.in_(class_ids),
+        GradeSheet.status == "VALIDATED"
+    ).count()
+
+    return {
+        "total_classes": len(classes),
+        "total_students": total_students,
+        "processed_sheets": processed_sheets
     }

@@ -1,139 +1,142 @@
-import sys
-import os
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-
-from app.config import get_settings
 from app.database import SessionLocal, engine, Base
-from app.models import (
-    User, Role, School, Class, Student,
-    GradeSheet, GradeSheetStatus, Grade,
-    Upload, Report
-)
+from app.models.user import User
+from app.models.school import School
+from app.models.class_ import Class
+from app.models.student import Student
+from app.models.grade_sheet import GradeSheet, GradeSheetStatus
+from app.models.grade import Grade
 from app.utils.security import get_password_hash
+from datetime import datetime, UTC
 import uuid
-from datetime import datetime
 
-
-def seed_data():
+def init_db():
+    # Create all tables if not present
+    Base.metadata.create_all(bind=engine)
+    
     db = SessionLocal()
-
     try:
-        print("🌱 Seeding database...")
-
-        # Create School
-        school = School(
-            id=uuid.uuid4(),
-            name="Noqti School",
-            address="123 Main St",
-            city="Rabat"
-        )
-        db.add(school)
-        db.commit()
-
-        # Create Users
-        teacher = User(
-            id=uuid.uuid4(),
-            email="teacher@noqti.com",
-            password_hash=get_password_hash("password123"),
-            name="Ahmed Teacher",
-            role=Role.TEACHER,
-            school_id=school.id
-        )
-        admin = User(
-            id=uuid.uuid4(),
-            email="admin@noqti.com",
-            password_hash=get_password_hash("admin123"),
-            name="Noqti Admin",
-            role=Role.ADMIN,
-            school_id=school.id
-        )
-        db.add(teacher)
-        db.add(admin)
-        db.commit()
-
-        # Create Class
-        class1 = Class(
-            id=uuid.uuid4(),
-            name="10th Grade",
-            school_id=school.id,
-            teacher_id=teacher.id,
-            academic_year="2025-2026"
-        )
-        db.add(class1)
-        db.commit()
-
-        # Create Students
-        student_names = ["Ali", "Fatima", "Omar", "Sara", "Youssef"]
+        # Test School
+        test_school = db.query(School).filter(School.name == "مدرسة الاختبار").first()
+        if not test_school:
+            test_school = School(
+                id=uuid.uuid4(),
+                name="مدرسة الاختبار"
+            )
+            db.add(test_school)
+            db.commit()
+            db.refresh(test_school)
+        
+        # Test User
+        test_user = db.query(User).filter(User.email == "test@noqti.com").first()
+        if not test_user:
+            test_user = User(
+                id=uuid.uuid4(),
+                name="مستخدم الاختبار",
+                email="test@noqti.com",
+                password_hash=get_password_hash("123456")
+            )
+            db.add(test_user)
+            db.commit()
+            db.refresh(test_user)
+        
+        # Test Class
+        test_class = db.query(Class).filter(Class.name == "الصف العاشر A").first()
+        if not test_class:
+            test_class = Class(
+                id=uuid.uuid4(),
+                name="الصف العاشر A",
+                school_id=test_school.id,
+                teacher_id=test_user.id,
+                academic_year="2025-2026"
+            )
+            db.add(test_class)
+            db.commit()
+            db.refresh(test_class)
+        
+        # Test Students
+        student_names = ["أحمد محمد", "فاطمة علي", "عمر حسن", "سارة يوسف", "يوسف خالد"]
         students = []
         for name in student_names:
-            student = Student(
-                id=uuid.uuid4(),
-                name=name,
-                class_id=class1.id
-            )
-            students.append(student)
-            db.add(student)
-        db.commit()
-
-        # Create Grade Sheet
-        grade_sheet = GradeSheet(
-            id=uuid.uuid4(),
-            class_id=class1.id,
-            uploaded_by=teacher.id,
-            image_url="https://example.com/gradesheet.jpg",
-            status=GradeSheetStatus.VALIDATED
-        )
-        db.add(grade_sheet)
-        db.commit()
-
-        # Create Grades
-        subjects = ["Math", "Science", "Arabic", "French"]
-        for student in students:
-            for subject in subjects:
-                from random import randint
-                score = randint(10, 20)
-                grade = Grade(
+            student = db.query(Student).filter(
+                Student.name == name,
+                Student.class_id == test_class.id
+            ).first()
+            if not student:
+                student = Student(
                     id=uuid.uuid4(),
-                    student_id=student.id,
-                    grade_sheet_id=grade_sheet.id,
-                    subject=subject,
-                    score=score,
-                    max_score=20
+                    name=name,
+                    class_id=test_class.id
                 )
-                db.add(grade)
-        db.commit()
-
-        # Create Upload
-        upload = Upload(
-            id=uuid.uuid4(),
-            user_id=teacher.id,
-            file_name="gradesheet.jpg",
-            file_path="https://example.com/gradesheet.jpg",
-            file_size="1.2MB",
-            mime_type="image/jpeg"
-        )
-        db.add(upload)
-        db.commit()
-
-        # Create Report
-        report = Report(
-            id=uuid.uuid4(),
-            user_id=teacher.id,
-            class_id=class1.id,
-            title="10th Grade Midterm Report",
-            file_path="https://example.com/report.pdf",
-            file_type="pdf"
-        )
-        db.add(report)
-        db.commit()
-
-        print("✅ Database seeded successfully!")
+                db.add(student)
+                db.commit()
+                db.refresh(student)
+            students.append(student)
+        
+        # Test Grade Sheet
+        test_grade_sheet = db.query(GradeSheet).filter(
+            GradeSheet.class_id == test_class.id,
+            GradeSheet.uploaded_by == test_user.id
+        ).first()
+        if not test_grade_sheet:
+            extracted_data = {
+                "success": True,
+                "rows": [
+                    {"student_name": "أحمد محمد", "scores": {"EXAMEN 1": 16.5, "EXAMEN 2": 14.0}, "confidence": 92.0},
+                    {"student_name": "فاطمة علي", "scores": {"EXAMEN 1": 18.0, "EXAMEN 2": 19.0}, "confidence": 95.0},
+                    {"student_name": "عمر حسن", "scores": {"EXAMEN 1": 12.0, "EXAMEN 2": 10.5}, "confidence": 88.0},
+                    {"student_name": "سارة يوسف", "scores": {"EXAMEN 1": 15.5, "EXAMEN 2": 17.0}, "confidence": 91.0},
+                    {"student_name": "يوسف خالد", "scores": {"EXAMEN 1": 9.0, "EXAMEN 2": 11.0}, "confidence": 85.0}
+                ],
+                "exam_labels": ["EXAMEN 1", "EXAMEN 2"],
+                "exam_count": 2,
+                "data": [],
+                "raw_text": "Test data",
+                "overall_confidence": 90.2,
+                "total_extracted_items": 5,
+                "source": "test"
+            }
+            test_grade_sheet = GradeSheet(
+                id=uuid.uuid4(),
+                class_id=test_class.id,
+                uploaded_by=test_user.id,
+                image_url="https://placehold.co/600x400?text=Test+Grade+Sheet",
+                status=GradeSheetStatus.VALIDATED,
+                extracted_data=extracted_data,
+                created_at=datetime.now(UTC)
+            )
+            db.add(test_grade_sheet)
+            db.commit()
+            db.refresh(test_grade_sheet)
+            
+            # Add test grades for this sheet
+            for student in students:
+                # Find the row for this student in extracted_data
+                for row in extracted_data["rows"]:
+                    if row["student_name"] == student.name:
+                        for subject, score in row["scores"].items():
+                            grade = Grade(
+                                id=uuid.uuid4(),
+                                student_id=student.id,
+                                grade_sheet_id=test_grade_sheet.id,
+                                subject=subject,
+                                score=score,
+                                max_score=20.0
+                            )
+                            db.add(grade)
+                        break
+            db.commit()
+        
+        print("Database seeded successfully!")
+        print(f"Test user email: test@noqti.com")
+        print(f"Test user password: 123456")
+        print(f"Test class ID: {test_class.id}")
+        print(f"Test grade sheet ID: {test_grade_sheet.id}")
+        
     except Exception as e:
-        print(f"❌ Error seeding database: {e}")
+        print(f"Error seeding database: {e}")
         db.rollback()
     finally:
         db.close()
 
-
 if __name__ == "__main__":
-    seed_data()
+    init_db()

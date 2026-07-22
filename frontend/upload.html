@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="upload">رفع صورة | Noqti</title>
     
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="assets/images/noqti-logo.png">
+    
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,20 +16,46 @@
     <!-- CSS -->
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/responsive.css">
+    <style>
+        .editable-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        .editable-table th,
+        .editable-table td {
+            border: 1px solid var(--color-border);
+            padding: 0.75rem;
+            text-align: center;
+        }
+        .editable-table th {
+            background-color: var(--color-bg);
+            font-weight: 700;
+        }
+        .editable-table input[type="text"],
+        .editable-table input[type="number"] {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+        }
+        .success-banner {
+            background-color: var(--color-success);
+            color: white;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 1rem;
+            display: none;
+        }
+    </style>
 </head>
 <body>
     <div class="dashboard-layout">
         <!-- Sidebar -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <a href="dashboard.html" class="logo">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                        <line x1="16" y1="13" x2="8" y2="13"></line>
-                        <line x1="16" y1="17" x2="8" y2="17"></line>
-                        <polyline points="10 9 9 9 8 9"></polyline>
-                    </svg>
+                <a href="dashboard.html" class="logo" style="gap: var(--spacing-sm);">
+                    <img src="assets/images/noqti-logo.png" alt="Noqti Logo" style="max-height: 36px; width: auto;">
                     <span data-i18n="appName">نقطي</span>
                 </a>
             </div>
@@ -67,7 +96,7 @@
                 <a href="settings.html">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="3"></circle>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                     </svg>
                     <span data-i18n="settings">الإعدادات</span>
                 </a>
@@ -94,7 +123,16 @@
                 </select>
             </div>
             
-            <div class="card">
+            <!-- Upload Area -->
+            <div class="card" id="upload-section">
+                <!-- Class Selector -->
+                <div class="form-group">
+                    <label data-i18n="chooseClass">اختر الفصل</label>
+                    <select class="form-control" id="class-selector">
+                        <option value="">جار تحميل الفصول...</option>
+                    </select>
+                </div>
+                
                 <!-- Upload Zone -->
                 <div class="upload-zone" id="upload-zone">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -104,7 +142,7 @@
                     </svg>
                     <h3 data-i18n="dragDropHere">اسحب وأفلت الصورة هنا</h3>
                     <p data-i18n="orClick">أو انقر لاختيار ملف</p>
-                    <p class="form-text" data-i18n="supportedFormats">الصيغ المدعومة: JPG, PNG, PDF</p>
+                    <p class="form-text" data-i18n="supportedFormats">الصيغ المدعومة: JPG, PNG</p>
                     <input type="file" id="file-input" accept="image/*" style="display: none;">
                 </div>
                 
@@ -117,6 +155,31 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Processing Banner -->
+            <div class="card" id="processing-section" style="display: none; margin-top: 1rem;">
+                <p style="text-align: center;">جار معالجة الصورة واستخراج الدرجات...</p>
+            </div>
+
+            <!-- Success Banner -->
+            <div class="success-banner" id="success-banner">
+                <strong>تم!</strong> تم التحقق من الدرجات وتخزينها في قاعدة البيانات. يمكنك الآن عرض التقارير!
+            </div>
+
+            <!-- Editable Table -->
+            <div class="card" id="table-section" style="display: none; margin-top: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3>الدرجات المستخرجة</h3>
+                    <div style="display: flex; gap: 1rem;">
+                        <button class="btn btn-primary" id="validate-btn">التحقق من الدرجات</button>
+                        <button class="btn btn-outline" id="save-btn">حفظ النتائج</button>
+                    </div>
+                </div>
+                <table class="editable-table" id="grades-table">
+                    <thead id="grades-thead"></thead>
+                    <tbody id="grades-tbody"></tbody>
+                </table>
+            </div>
         </main>
     </div>
 
@@ -125,17 +188,44 @@
     <script src="js/main.js"></script>
     <script src="js/auth.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
+        let selectedFile = null;
+        let currentClassId = null;
+        let currentGradeSheetId = null;
+        let currentRows = [];
+        let editingRowIndex = null;
+        let originalRowData = null;
+
+        // --- Initialize ---
+        document.addEventListener('DOMContentLoaded', async () => {
             const menuToggle = document.getElementById('menu-toggle');
             if (menuToggle) {
                 menuToggle.style.display = 'inline-flex';
             }
             
-            // Check auth
             if (!window.noqtiAuth.isAuthenticated()) {
                 window.location.href = 'login.html';
+                return;
             }
-            
+
+            // Load classes from /api/classes
+            try {
+                const classes = await apiRequest('/classes');
+                const selector = document.getElementById('class-selector');
+                selector.innerHTML = '<option value="">اختر الفصل...</option>';
+                classes.forEach(c => {
+                    const option = document.createElement('option');
+                    option.value = c.id;
+                    option.textContent = c.name;
+                    selector.appendChild(option);
+                });
+                selector.addEventListener('change', (e) => {
+                    currentClassId = e.target.value;
+                });
+            } catch (e) {
+                console.error('Error loading classes:', e);
+                document.getElementById('class-selector').innerHTML = '<option value="">فشل تحميل الفصول</option>';
+            }
+
             // Upload functionality
             const uploadZone = document.getElementById('upload-zone');
             const fileInput = document.getElementById('file-input');
@@ -143,36 +233,19 @@
             const previewImg = document.getElementById('preview-img');
             const uploadBtn = document.getElementById('upload-btn');
             const cancelBtn = document.getElementById('cancel-btn');
-            
-            let selectedFile = null;
-            
-            // Click to open file dialog
+
             uploadZone.addEventListener('click', () => fileInput.click());
-            
-            // Drag & Drop
-            uploadZone.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                uploadZone.classList.add('dragover');
-            });
-            
-            uploadZone.addEventListener('dragleave', () => {
-                uploadZone.classList.remove('dragover');
-            });
-            
+            uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+            uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
             uploadZone.addEventListener('drop', (e) => {
                 e.preventDefault();
                 uploadZone.classList.remove('dragover');
-                if (e.dataTransfer.files.length) {
-                    handleFile(e.dataTransfer.files[0]);
-                }
+                if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
             });
-            
             fileInput.addEventListener('change', (e) => {
-                if (e.target.files.length) {
-                    handleFile(e.target.files[0]);
-                }
+                if (e.target.files.length) handleFile(e.target.files[0]);
             });
-            
+
             function handleFile(file) {
                 selectedFile = file;
                 const reader = new FileReader();
@@ -180,37 +253,243 @@
                     previewImg.src = e.target.result;
                     uploadZone.style.display = 'none';
                     preview.style.display = 'block';
+                    document.getElementById('table-section').style.display = 'none';
+                    document.getElementById('success-banner').style.display = 'none';
                 };
                 reader.readAsDataURL(file);
             }
-            
+
             cancelBtn.addEventListener('click', () => {
                 selectedFile = null;
                 preview.style.display = 'none';
-                uploadZone.style.display = 'block';
+                uploadZone.style.display = 'flex';
+                document.getElementById('table-section').style.display = 'none';
+                document.getElementById('success-banner').style.display = 'none';
+                document.getElementById('processing-section').style.display = 'none';
                 fileInput.value = '';
             });
-            
-            uploadBtn.addEventListener('click', async () => {
-                if (!selectedFile) return;
-                
-                uploadBtn.textContent = 'جاري الرفع...';
-                uploadBtn.disabled = true;
-                
-                try {
-                    // Simulate upload
-                    await new Promise(resolve => setTimeout(resolve, 2000));
-                    
-                    alert('تم رفع الملف بنجاح!');
-                    cancelBtn.click();
-                } catch (error) {
-                    alert('فشل الرفع');
-                } finally {
-                    uploadBtn.textContent = 'رفع';
-                    uploadBtn.disabled = false;
-                }
-            });
+
+            uploadBtn.addEventListener('click', uploadGradeSheet);
+            document.getElementById('validate-btn').addEventListener('click', validateGrades);
+            document.getElementById('save-btn').addEventListener('click', saveGrades);
         });
+
+        // --- Upload Function ---
+        async function uploadGradeSheet() {
+            if (!selectedFile || !currentClassId) {
+                alert('يرجى اختيار فصل وملف');
+                return;
+            }
+            const uploadBtn = document.getElementById('upload-btn');
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = 'جار الرفع...';
+            document.getElementById('processing-section').style.display = 'block';
+
+            try {
+                const formData = new FormData();
+                formData.append('class_id', currentClassId);
+                formData.append('file', selectedFile);
+                const token = getAuthToken();
+                const response = await fetch(`${API_BASE_URL}/grade-sheets/upload`, {
+                    method: 'POST',
+                    headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+                    body: formData
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Upload failed');
+                }
+
+                currentGradeSheetId = data.id;
+
+                // Poll for extracted data
+                await pollForProcessing(currentGradeSheetId);
+
+            } catch (e) {
+                console.error('Upload error:', e);
+                alert('فشل الرفع: ' + e.message);
+            } finally {
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = 'رفع';
+                document.getElementById('processing-section').style.display = 'none';
+            }
+        }
+
+        async function pollForProcessing(gradeSheetId) {
+            let attempts = 0;
+            const maxAttempts = 30; // ~60 seconds
+            while (attempts < maxAttempts) {
+                try {
+                    const sheet = await apiRequest(`/grade-sheets/${gradeSheetId}`);
+                    if (sheet.extracted_data && sheet.extracted_data.success && sheet.extracted_data.rows) {
+                        currentRows = sheet.extracted_data.rows;
+                        renderTable(sheet.extracted_data.exam_labels);
+                        document.getElementById('table-section').style.display = 'block';
+                        return;
+                    } else if (sheet.status === 'ERROR') {
+                        alert('فشل استخراج الدرجات من الصورة');
+                        return;
+                    }
+                } catch (e) {
+                    console.error('Poll error:', e);
+                }
+                attempts++;
+                await new Promise(r => setTimeout(r, 2000));
+            }
+            alert('تم تجاوز الوقت المسموح به');
+        }
+
+        // --- Table Rendering ---
+        function renderTable(examLabels) {
+            const thead = document.getElementById('grades-thead');
+            const tbody = document.getElementById('grades-tbody');
+
+            // Render header
+            let headerHTML = '<tr><th>اسم الطالب</th>';
+            examLabels.forEach(label => {
+                headerHTML += `<th>${label}</th>`;
+            });
+            headerHTML += '<th>الإجراءات</th></tr>';
+            thead.innerHTML = headerHTML;
+
+            // Render body
+            tbody.innerHTML = '';
+            currentRows.forEach((row, index) => {
+                const tr = document.createElement('tr');
+                tr.setAttribute('data-index', index);
+                tr.innerHTML = renderTableRow(row, index, examLabels, false);
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderTableRow(row, index, examLabels, isEditing) {
+            let html = '';
+            if (isEditing) {
+                html += `<td><input type="text" id="name-${index}" value="${escapeHtml(row.student_name)}" class="form-control"/></td>`;
+                examLabels.forEach((label, i) => {
+                    const value = row.scores[label] ?? '';
+                    html += `<td><input type="number" step="0.1" min="0" max="20" id="score-${index}-${i}" value="${value}" class="form-control"/></td>`;
+                });
+                html += `
+                    <td style="display:flex; gap:0.5rem; justify-content: center;">
+                        <button class="btn btn-primary" onclick="saveRow(${index})">حفظ</button>
+                        <button class="btn btn-outline" onclick="cancelEdit(${index})">إلغاء</button>
+                    </td>
+                `;
+            } else {
+                html += `<td>${escapeHtml(row.student_name)}</td>`;
+                examLabels.forEach(label => {
+                    const value = row.scores[label];
+                    html += `<td>${value ?? ''}</td>`;
+                });
+                html += `
+                    <td style="display:flex; gap:0.5rem; justify-content: center;">
+                        <button class="btn btn-outline" onclick="editRow(${index})">تعديل</button>
+                    </td>
+                `;
+            }
+            return html;
+        }
+
+        // --- Editing Functions ---
+        function editRow(index) {
+            editingRowIndex = index;
+            originalRowData = JSON.parse(JSON.stringify(currentRows[index]));
+            const sheet = getCurrentSheetSync(); // Helper to get exam labels
+            const examLabels = sheet ? sheet.exam_labels : [];
+            const tr = document.querySelector(`tr[data-index="${index}"]`);
+            tr.innerHTML = renderTableRow(currentRows[index], index, examLabels, true);
+        }
+
+        function saveRow(index) {
+            const row = currentRows[index];
+            const newName = document.getElementById(`name-${index}`).value;
+            const sheet = getCurrentSheetSync();
+            const examLabels = sheet ? sheet.exam_labels : [];
+            const newScores = {};
+            examLabels.forEach((label, i) => {
+                const input = document.getElementById(`score-${index}-${i}`);
+                let val = input.value;
+                newScores[label] = val === '' ? null : parseFloat(val);
+            });
+            currentRows[index].student_name = newName;
+            currentRows[index].scores = newScores;
+
+            const tr = document.querySelector(`tr[data-index="${index}"]`);
+            tr.innerHTML = renderTableRow(currentRows[index], index, examLabels, false);
+            editingRowIndex = null;
+            originalRowData = null;
+        }
+
+        function cancelEdit(index) {
+            currentRows[index] = originalRowData;
+            const sheet = getCurrentSheetSync();
+            const examLabels = sheet ? sheet.exam_labels : [];
+            const tr = document.querySelector(`tr[data-index="${index}"]`);
+            tr.innerHTML = renderTableRow(currentRows[index], index, examLabels, false);
+            editingRowIndex = null;
+            originalRowData = null;
+        }
+
+        function getCurrentSheetSync() {
+            // Since we don't have the sheet stored, let's reconstruct exam labels from currentRows
+            const labels = new Set();
+            currentRows.forEach(r => {
+                Object.keys(r.scores).forEach(k => labels.add(k));
+            });
+            return { exam_labels: Array.from(labels) };
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // --- Save & Validate ---
+        async function saveGrades() {
+            if (!currentGradeSheetId) return;
+            try {
+                await apiRequest(`/grade-sheets/${currentGradeSheetId}/grades`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ rows: currentRows })
+                });
+                showNotification('تم حفظ التعديلات المؤقتة', 'success');
+            } catch (e) {
+                console.error('Save grades error:', e);
+                alert('فشل الحفظ');
+            }
+        }
+
+        async function validateGrades() {
+            if (!currentGradeSheetId) return;
+            try {
+                await apiRequest(`/grade-sheets/${currentGradeSheetId}/validate`, { method: 'POST' });
+                document.getElementById('success-banner').style.display = 'block';
+                showNotification('تم التحقق من الدرجات وتخزينها!', 'success');
+            } catch (e) {
+                console.error('Validation error:', e);
+                alert('فشل التحقق: ' + (e.message || 'خطأ غير معروف'));
+            }
+        }
+
+        // --- API Helper to make apiRequest available here ---
+        async function apiRequest(endpoint, options = {}) {
+            const token = getAuthToken();
+            const headers = {
+                ...options.headers
+            };
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+            const response = await fetch(`${API_BASE_URL}${endpoint}`, { ...options, headers });
+            const data = await response.json().catch(() => null);
+            if (!response.ok) {
+                throw new Error(data?.detail || 'Request failed');
+            }
+            return data;
+        }
     </script>
 </body>
 </html>
