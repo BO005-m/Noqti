@@ -1,6 +1,5 @@
 import re
 import os
-import tempfile
 import shutil
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -8,7 +7,7 @@ import cv2
 import numpy as np
 import pytesseract
 
-from app.services.gemini_service import extract_grades_with_gemini
+from ..config import get_settings
 
 TESSERACT_LANG = "ara+fra+eng"
 TESSERACT_CONFIG = "--oem 3 --psm 6"
@@ -122,8 +121,6 @@ def _parse_score(token: str) -> Optional[float]:
     score = float(normalized)
     if 0 <= score <= 20:
         return score
-    if 20 < score <= 100:
-        return score
     return None
 
 
@@ -143,34 +140,41 @@ def _parse_line_to_row(words: List[dict]) -> Optional[dict]:
 
     tokens = [w["text"] for w in cleaned_words]
 
-    # Ignorer le numéro de ligne au début (ex: "1", "2", "10"...)
-    start_index = 0
-    if tokens and tokens[0].isdigit() and len(tokens[0]) <= 2:
-        start_index = 1
-
-    tokens = tokens[start_index:]
+    # Ignorer le numéro de ligne au début (LTR) ou à la fin (RTL)
+    if tokens and tokens[0].isdigit() and len(tokens[0]) <= 2 and len(tokens) > 2:
+        tokens = tokens[1:]
+    elif tokens and tokens[-1].isdigit() and len(tokens[-1]) <= 2 and len(tokens) > 2:
+        tokens = tokens[:-1]
 
     if not tokens:
         return None
 
-    # Séparer les tokens en : nom (à gauche) et notes (à droite)
-    # Stratégie : on lit de gauche à droite, tant qu'on ne voit pas de note
-    # les tokens font partie du nom. Dès qu'on voit une note, tout ce qui suit
-    # est une note.
+    # Détecter l'orientation : LTR (nom à gauche, notes à droite) ou RTL (notes à gauche, nom à droite)
     name_tokens = []
     scores = []
-    found_first_score = False
+    first_is_score = _parse_score(tokens[0]) is not None
 
-    for token in tokens:
-        parsed = _parse_score(token)
-        if parsed is not None:
-            scores.append(parsed)
-            found_first_score = True
-        elif not found_first_score:
-            # Pas encore de note → fait partie du nom
-            name_tokens.append(token)
-        # Si on a déjà trouvé des notes et que ce token n'est pas une note,
-        # on l'ignore (peut être un séparateur ou artefact)
+    if first_is_score:
+        # Format RTL : notes d'abord (de gauche à droite), puis nom à droite
+        found_name = False
+        for token in tokens:
+            parsed = _parse_score(token)
+            if parsed is not None and not found_name:
+                scores.append(parsed)
+            else:
+                found_name = True
+                if parsed is None:
+                    name_tokens.append(token)
+        # Remettre les scores dans l'ordre visuel droite->gauche si nécessaire? On conserve l'ordre détecté
+    else:
+        found_first_score = False
+        for token in tokens:
+            parsed = _parse_score(token)
+            if parsed is not None:
+                scores.append(parsed)
+                found_first_score = True
+            elif not found_first_score:
+                name_tokens.append(token)
 
     if not scores or not name_tokens:
         return None
@@ -267,6 +271,18 @@ def _build_result(rows: List[dict], raw_text: str) -> Dict[str, Any]:
     }
 
 
+def _sanitize_gemini_score(value: Any) -> Optional[float]:
+    if value is None:
+        return None
+    try:
+        numeric = float(value)
+    except (TypeError, ValueError):
+        return None
+    if 0 <= numeric <= 20:
+        return round(numeric, 2)
+    return None
+
+
 def _build_result_from_gemini(gemini_data: dict) -> Dict[str, Any]:
     """Convertit la sortie JSON de Gemini vers le même format que _build_result()."""
     students = gemini_data.get("students", [])
@@ -291,7 +307,8 @@ def _build_result_from_gemini(gemini_data: dict) -> Dict[str, Any]:
             "scores": {},
         }
         for i, label in enumerate(exam_labels):
-            entry["scores"][label] = raw_scores[i] if i < len(raw_scores) else None
+            raw_val = raw_scores[i] if i < len(raw_scores) else None
+            entry["scores"][label] = _sanitize_gemini_score(raw_val)
         structured_rows.append(entry)
 
     if not structured_rows:
@@ -329,22 +346,14 @@ def process_grade_sheet(image_bytes: bytes) -> Dict[str, Any]:
     """
 
     # --- Tentative 1 : Gemini AI ---
-    tmp_path = None
-    try:
-        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-            tmp.write(image_bytes)
-            tmp_path = tmp.name
+    if get_settings().GEMINI_API_KEY:
+        try:
+            from .gemini_service import extract_grades_with_gemini_bytes
 
-        gemini_data = extract_grades_with_gemini(tmp_path)
-        result = _build_result_from_gemini(gemini_data)
-        return result
-
-    except Exception as exc:
-        print(f"Gemini extraction a échoué, fallback Tesseract : {exc}")
-
-    finally:
-        if tmp_path and os.path.exists(tmp_path):
-            os.remove(tmp_path)
+            gemini_data = extract_grades_with_gemini_bytes(image_bytes)
+            return _build_result_from_gemini(gemini_data)
+        except Exception as exc:
+            print(f"Gemini extraction a échoué, fallback Tesseract : {exc}")
 
     # --- Tentative 2 : Tesseract OCR (fallback) ---
     try:

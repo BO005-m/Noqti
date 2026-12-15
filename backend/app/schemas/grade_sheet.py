@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 from datetime import datetime
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, List
 from uuid import UUID
 from ..models.grade_sheet import GradeSheetStatus
 
@@ -28,3 +28,14 @@ class GradeSheetResponse(GradeSheetBase):
 
     class Config:
         from_attributes = True
+
+
+class GradeSheetListItem(BaseModel):
+    id: UUID
+    class_id: UUID
+    class_name: str
+    uploaded_by: UUID
+    image_url: str
+    status: GradeSheetStatus
+    exam_count: int
+    created_at: datetime

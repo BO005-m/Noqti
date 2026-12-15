@@ -1,9 +1,7 @@
-import google.generativeai as genai
 import json
-from app.config import get_settings
-
-settings = get_settings()
-genai.configure(api_key=settings.GEMINI_API_KEY)
+import re
+from typing import Optional
+from ..config import get_settings
 
 PROMPT = """
 Tu es un assistant qui extrait des notes scolaires depuis une image de feuille de notes.
@@ -21,22 +19,39 @@ Si une note est illisible, mets null à sa place. Ne fais aucun commentaire, ret
 """
 
 
-def extract_grades_with_gemini(image_path: str) -> dict:
+def _detect_mime_type(image_bytes: bytes) -> str:
+    if image_bytes.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if image_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if image_bytes[:4] == b"RIFF" and image_bytes[8:12] == b"WEBP":
+        return "image/webp"
+    return "image/png"
+
+
+def extract_grades_with_gemini_bytes(image_bytes: bytes, mime_type: Optional[str] = None) -> dict:
+    settings = get_settings()
     if not settings.GEMINI_API_KEY:
         raise ValueError("GEMINI_API_KEY non configurée")
 
-    model = genai.GenerativeModel("gemini-flash-latest")
+    import google.generativeai as genai
 
-    with open(image_path, "rb") as f:
-        image_data = f.read()
+    genai.configure(api_key=settings.GEMINI_API_KEY)
+    model = genai.GenerativeModel(settings.GEMINI_MODEL or "gemini-2.5-flash")
 
+    detected_mime = mime_type or _detect_mime_type(image_bytes)
     response = model.generate_content([
         PROMPT,
-        {"mime_type": "image/png", "data": image_data}
+        {"mime_type": detected_mime, "data": image_bytes},
     ])
 
-    text = response.text.strip()
-    # nettoyage au cas où Gemini renvoie quand même des balises markdown
-    text = text.replace("```json", "").replace("```", "").strip()
-
+    text = (response.text or "").strip()
+    text = re.sub(r"^```(?:json)?\s*", "", text)
+    text = re.sub(r"\s*```$", "", text).strip()
     return json.loads(text)
+
+
+def extract_grades_with_gemini(image_path: str) -> dict:
+    with open(image_path, "rb") as f:
+        image_data = f.read()
+    return extract_grades_with_gemini_bytes(image_data)

@@ -6,7 +6,12 @@ from ..database import get_db
 from ..models.user import User
 from ..models.grade import Grade
 from ..schemas.grade import GradeCreate, GradeUpdate, GradeResponse
-from ..utils.dependencies import get_current_active_user
+from ..utils.dependencies import (
+    get_current_active_user,
+    get_authorized_grade_sheet,
+    get_authorized_student,
+    get_authorized_grade,
+)
 
 router = APIRouter(prefix="/grades", tags=["Grades"])
 
@@ -17,8 +22,8 @@ def get_grades_by_sheet(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user)
 ):
-    grades = db.query(Grade).filter(Grade.grade_sheet_id == grade_sheet_id).all()
-    return grades
+    get_authorized_grade_sheet(grade_sheet_id, current_user, db)
+    return db.query(Grade).filter(Grade.grade_sheet_id == grade_sheet_id).all()
 
 
 @router.post("/", response_model=GradeResponse, status_code=status.HTTP_201_CREATED)
@@ -27,7 +32,14 @@ def create_grade(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user)
 ):
-    db_grade = Grade(**grade_data.dict())
+    sheet = get_authorized_grade_sheet(grade_data.grade_sheet_id, current_user, db)
+    student = get_authorized_student(grade_data.student_id, current_user, db)
+    if student.class_id != sheet.class_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Student does not belong to the grade sheet's class"
+        )
+    db_grade = Grade(**grade_data.model_dump())
     db.add(db_grade)
     db.commit()
     db.refresh(db_grade)
@@ -40,10 +52,7 @@ def get_grade(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user)
 ):
-    grade = db.query(Grade).filter(Grade.id == grade_id).first()
-    if not grade:
-        raise HTTPException(status_code=404, detail="Grade not found")
-    return grade
+    return get_authorized_grade(grade_id, current_user, db)
 
 
 @router.put("/{grade_id}", response_model=GradeResponse)
@@ -53,14 +62,12 @@ def update_grade(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user)
 ):
-    grade = db.query(Grade).filter(Grade.id == grade_id).first()
-    if not grade:
-        raise HTTPException(status_code=404, detail="Grade not found")
-    
-    update_data = grade_data.dict(exclude_unset=True)
+    grade = get_authorized_grade(grade_id, current_user, db)
+
+    update_data = grade_data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         setattr(grade, field, value)
-    
+
     db.commit()
     db.refresh(grade)
     return grade
@@ -72,9 +79,7 @@ def delete_grade(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user)
 ):
-    grade = db.query(Grade).filter(Grade.id == grade_id).first()
-    if not grade:
-        raise HTTPException(status_code=404, detail="Grade not found")
+    grade = get_authorized_grade(grade_id, current_user, db)
     db.delete(grade)
     db.commit()
     return None

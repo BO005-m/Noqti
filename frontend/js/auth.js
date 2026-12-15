@@ -15,7 +15,24 @@ window.noqtiAuth = {
     },
     
     isAuthenticated() {
-        return !!this.token;
+        const token = this.token || localStorage.getItem('noqti_token');
+        if (!token) return false;
+        try {
+            const parts = token.split('.');
+            if (parts.length !== 3) return false;
+            const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+            const payload = JSON.parse(atob(base64));
+            if (payload && typeof payload.exp === 'number' && Date.now() >= payload.exp * 1000) {
+                this.token = null;
+                this.user = null;
+                localStorage.removeItem('noqti_token');
+                localStorage.removeItem('noqti_user');
+                return false;
+            }
+            return true;
+        } catch (e) {
+            return false;
+        }
     },
     
     async login(email, password) {
@@ -29,6 +46,8 @@ window.noqtiAuth = {
             this.user = userData;
             localStorage.setItem('noqti_user', JSON.stringify(this.user));
             
+            // Redirect to dashboard after successful authentication
+            window.location.href = 'dashboard.html';
             return { success: true };
         } catch (error) {
             throw error;

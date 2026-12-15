@@ -11,6 +11,16 @@ function getAuthToken() {
     return localStorage.getItem('noqti_token');
 }
 
+// Called when the backend rejects the token (expired / invalid).
+// Clears the stored session and sends the user back to the login page.
+function handleUnauthorized() {
+    localStorage.removeItem('noqti_token');
+    localStorage.removeItem('noqti_user');
+    if (!window.location.pathname.endsWith('login.html')) {
+        window.location.href = 'login.html';
+    }
+}
+
 async function apiRequest(endpoint, options = {}) {
     const token = getAuthToken();
     const headers = {
@@ -25,6 +35,11 @@ async function apiRequest(endpoint, options = {}) {
         ...options,
         headers
     });
+    
+    if (response.status === 401) {
+        handleUnauthorized();
+        throw new Error('Session expirée. Veuillez vous reconnecter.');
+    }
     
     const data = await response.json().catch(() => null);
     
@@ -49,10 +64,10 @@ const authAPI = {
             body: formData
         });
         
-        const data = await response.json();
+        const data = await response.json().catch(() => null);
         
         if (!response.ok) {
-            throw new Error(data?.detail || 'Login failed');
+            throw new Error(data?.detail || 'Identifiants invalides');
         }
         
         return data;
@@ -81,6 +96,28 @@ const classesAPI = {
 
     async getOne(id) {
         return apiRequest(`/classes/${id}`);
+    },
+
+    async create(data) {
+        return apiRequest('/classes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+    },
+
+    async update(id, data) {
+        return apiRequest(`/classes/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+    },
+
+    async delete(id) {
+        return apiRequest(`/classes/${id}`, {
+            method: 'DELETE'
+        });
     }
 };
 
@@ -100,7 +137,12 @@ const gradeSheetsAPI = {
             body: formData
         });
         
-        const data = await response.json();
+        const data = await response.json().catch(() => null);
+        
+        if (response.status === 401) {
+            handleUnauthorized();
+            throw new Error('Session expirée. Veuillez vous reconnecter.');
+        }
         
         if (!response.ok) {
             throw new Error(data?.detail || 'Upload failed');
@@ -115,6 +157,12 @@ const gradeSheetsAPI = {
     
     async getOne(id) {
         return apiRequest(`/grade-sheets/${id}`);
+    },
+
+    async delete(id) {
+        return apiRequest(`/grade-sheets/${id}`, {
+            method: 'DELETE'
+        });
     }
 };
 
@@ -146,8 +194,13 @@ const uploadsAPI = {
             body: formData
         });
         
-        const data = await response.json();
-        
+        const data = await response.json().catch(() => null);
+
+        if (response.status === 401) {
+            handleUnauthorized();
+            throw new Error('Session expirée. Veuillez vous reconnecter.');
+        }
+
         if (!response.ok) {
             throw new Error(data?.detail || 'Upload failed');
         }
@@ -180,6 +233,11 @@ const reportsAPI = {
             headers: token ? { 'Authorization': `Bearer ${token}` } : {}
         });
         
+        if (response.status === 401) {
+            handleUnauthorized();
+            throw new Error('Session expirée. Veuillez vous reconnecter.');
+        }
+        
         if (!response.ok) {
             throw new Error('Failed to download report');
         }
@@ -189,8 +247,39 @@ const reportsAPI = {
         const a = document.createElement('a');
         a.href = url;
         a.download = `class-report-${classId}.pdf`;
+        document.body.appendChild(a);
         a.click();
+        a.remove();
         window.URL.revokeObjectURL(url);
+    },
+
+    async downloadExamReport(classId, examLabel) {
+        const token = getAuthToken();
+        const url = `${API_BASE_URL}/reports/class/${classId}/exam/${encodeURIComponent(examLabel)}/pdf`;
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        });
+
+        if (response.status === 401) {
+            handleUnauthorized();
+            throw new Error('Session expirée. Veuillez vous reconnecter.');
+        }
+
+        if (!response.ok) {
+            const errData = await response.json().catch(() => null);
+            throw new Error(errData?.detail || 'Erreur lors de la génération du rapport');
+        }
+
+        const blob = await response.blob();
+        const downloadUrl = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = downloadUrl;
+        a.download = `report-${classId}-${examLabel}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(downloadUrl);
     }
 };
 

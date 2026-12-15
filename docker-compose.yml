@@ -20,15 +20,19 @@ services:
 
   backend:
     build:
-      context: ./backend
+      context: .
+      dockerfile: backend/Dockerfile
     environment:
-      DATABASE_URL: mysql://noqti_user:noqti_password@db:3306/noqti
+      DATABASE_URL: mysql+pymysql://noqti_user:noqti_password@db:3306/noqti
       SECRET_KEY: your-secret-key-change-in-production
       ALGORITHM: HS256
       ACCESS_TOKEN_EXPIRE_MINUTES: 60
-      CLOUDINARY_CLOUD_NAME: your-cloud-name
-      CLOUDINARY_API_KEY: your-api-key
-      CLOUDINARY_API_SECRET: your-api-secret
+      CLOUDINARY_CLOUD_NAME: ""
+      CLOUDINARY_API_KEY: ""
+      CLOUDINARY_API_SECRET: ""
+      GEMINI_API_KEY: ""
+      GEMINI_MODEL: gemini-2.5-flash
+      CORS_ORIGINS: http://localhost:8000,http://127.0.0.1:8000
     ports:
       - "8000:8000"
     depends_on:

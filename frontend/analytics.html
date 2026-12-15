@@ -1,318 +1,390 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="fr" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="analytics">التحليلات | Noqti</title>
-    
+    <title>Analyses & Notes | Noqti</title>
+
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="assets/images/noqti-logo.png">
-    
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
+
     <!-- CSS -->
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/responsive.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body>
+<body data-page="analytics">
     <div class="dashboard-layout">
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <a href="dashboard.html" class="logo" style="gap: var(--spacing-sm);">
-                    <img src="assets/images/noqti-logo.png" alt="Noqti Logo" style="max-height: 36px; width: auto;">
-                    <span data-i18n="appName">نقطي</span>
-                </a>
-            </div>
-            
-            <nav class="sidebar-nav">
-                <a href="dashboard.html">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="14" width="7" height="7"></rect>
-                        <rect x="3" y="14" width="7" height="7"></rect>
-                    </svg>
-                    <span data-i18n="dashboard">لوحة التحكم</span>
-                </a>
-                <a href="upload.html">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                        <polyline points="17 8 12 3 7 8"></polyline>
-                        <line x1="12" y1="3" x2="12" y2="15"></line>
-                    </svg>
-                    <span data-i18n="upload">رفع صورة</span>
-                </a>
-                <a href="analytics.html" class="active">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="12" y1="20" x2="12" y2="10"></line>
-                        <line x1="18" y1="20" x2="18" y2="4"></line>
-                        <line x1="6" y1="20" x2="6" y2="16"></line>
-                    </svg>
-                    <span data-i18n="analytics">التحليلات</span>
-                </a>
-                <a href="reports.html">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                    </svg>
-                    <span data-i18n="reports">التقارير</span>
-                </a>
-                <a href="settings.html">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="3"></circle>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                    </svg>
-                    <span data-i18n="settings">الإعدادات</span>
-                </a>
-            </nav>
-        </aside>
-        
-        <!-- Main Content -->
-        <main class="dashboard-main">
-            <div class="dashboard-header">
-                <div>
-                    <button class="menu-toggle btn btn-outline" style="display: none;" id="menu-toggle">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <line x1="3" y1="12" x2="21" y2="12"></line>
-                            <line x1="3" y1="6" x2="21" y2="6"></line>
-                            <line x1="3" y1="18" x2="21" y2="18"></line>
-                        </svg>
-                    </button>
-                    <h2 data-i18n="classAnalytics">تحليلات الفصول</h2>
-                </div>
-                <select class="lang-selector">
-                    <option value="ar">العربية</option>
-                    <option value="fr">Français</option>
-                    <option value="en">English</option>
-                </select>
-            </div>
-            
-            <!-- Class Selector -->
-            <div class="card mb-4">
-                <div class="form-group" style="margin-bottom: 0;">
-                    <label data-i18n="chooseClass">اختر الفصل</label>
-                    <select class="form-control" id="class-select">
-                        <option value="1" data-i18n="class10">الصف العاشر</option>
-                        <option value="2" data-i18n="class11">الصف الحادي عشر</option>
-                        <option value="3" data-i18n="class12">الصف الثاني عشر</option>
-                    </select>
-                </div>
-            </div>
-            
-            <!-- Statistics Widgets -->
-            <div class="stats-grid mb-4">
-                <div class="card stat-card">
-                    <div class="card-icon primary">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                        </svg>
-                    </div>
+        <!-- Sidebar (rendered by js/layout.js) -->
+        <aside class="sidebar" id="app-sidebar"></aside>
+
+        <!-- Main Column -->
+        <div class="dashboard-main">
+            <!-- Topbar (rendered by js/layout.js) -->
+            <header class="topbar" id="app-topbar"></header>
+
+            <div class="page-content">
+                <div class="page-heading">
                     <div>
-                        <h3 id="stat-class-students">0</h3>
-                        <p data-i18n="totalStudentsLabel">إجمالي الطلاب</p>
+                        <h1>Analyses &amp; Notes <span class="ar">| تحليل النتائج</span></h1>
+                        <p>Distribution des notes, moyennes par examen et meilleurs élèves.</p>
                     </div>
                 </div>
-                
-                <div class="card stat-card">
-                    <div class="card-icon secondary">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                        </svg>
-                    </div>
-                    <div>
-                        <h3 id="stat-class-average">0</h3>
-                        <p data-i18n="overallAverage">المعدل العام</p>
-                    </div>
-                </div>
-                
-                <div class="card stat-card">
-                    <div class="card-icon" style="background: rgba(16,184,129,0.1); color: #10b981;">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-                        </svg>
-                    </div>
-                    <div>
-                        <h3 id="stat-class-high">0</h3>
-                        <p data-i18n="highestGrade">أعلى درجة</p>
-                    </div>
-                </div>
-                
-                <div class="card stat-card">
-                    <div class="card-icon" style="background: rgba(245,158,11,0.1); color: #f59e0b;">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="22 12 18 12 15 3 9 21 6 12 2 12"></polyline>
-                        </svg>
-                    </div>
-                    <div>
-                        <h3 id="stat-class-low">0</h3>
-                        <p data-i18n="lowestGrade">أدنى درجة</p>
-                    </div>
-                </div>
-                
-                <div class="card stat-card">
-                    <div class="card-icon" style="background: rgba(16,184,129,0.2); color: #10b981;">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                        </svg>
-                    </div>
-                    <div>
-                        <h3 id="stat-class-success">0%</h3>
-                        <p data-i18n="successRate">معدل النجاح</p>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Charts Section -->
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
-                <div class="chart-container">
-                    <h3 class="mb-3" data-i18n="gradeDistribution">توزيع الدرجات</h3>
-                    <div class="chart-bars">
-                        <div class="chart-bar" style="height: 60%;">
-                            <div class="chart-bar-label">0-9</div>
+
+                <!-- Class & Exam Selectors -->
+                <div class="card mb-4">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Choisir la classe</label>
+                            <select class="form-control" id="class-select">
+                                <option value="">Chargement des classes…</option>
+                            </select>
                         </div>
-                        <div class="chart-bar" style="height: 80%;">
-                            <div class="chart-bar-label">10-11</div>
-                        </div>
-                        <div class="chart-bar" style="height: 100%;">
-                            <div class="chart-bar-label">12-15</div>
-                        </div>
-                        <div class="chart-bar" style="height: 40%;">
-                            <div class="chart-bar-label">16-20</div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Choisir l'examen</label>
+                            <select class="form-control" id="exam-select" disabled>
+                                <option value="">Sélectionnez d'abord une classe</option>
+                            </select>
                         </div>
                     </div>
                 </div>
-                
-                <div class="chart-container">
-                    <h3 class="mb-3" data-i18n="averageEvolution">تطور المعدل</h3>
-                    <div class="chart-bars" style="height: 160px;">
-                        <div class="chart-bar" style="height: 75%; background: linear-gradient(to top, var(--color-secondary), #34d399);">
-                            <div class="chart-bar-label" data-i18n="january">يناير</div>
+
+                <!-- Statistics Widgets -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-body">
+                            <span class="stat-label">Total des élèves</span>
+                            <h3 id="stat-class-students">0</h3>
+                            <span class="stat-hint">Élèves évalués</span>
                         </div>
-                        <div class="chart-bar" style="height: 82%; background: linear-gradient(to top, var(--color-secondary), #34d399);">
-                            <div class="chart-bar-label" data-i18n="february">فبراير</div>
+                        <div class="stat-icon primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                         </div>
-                        <div class="chart-bar" style="height: 70%; background: linear-gradient(to top, var(--color-secondary), #34d399);">
-                            <div class="chart-bar-label" data-i18n="march">مارس</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-body">
+                            <span class="stat-label">Moyenne générale</span>
+                            <h3 id="stat-class-average">0</h3>
+                            <span class="stat-hint">Sur 20</span>
                         </div>
-                        <div class="chart-bar" style="height: 88%; background: linear-gradient(to top, var(--color-secondary), #34d399);">
-                            <div class="chart-bar-label" data-i18n="april">أبريل</div>
+                        <div class="stat-icon gold">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
                         </div>
-                        <div class="chart-bar" style="height: 95%; background: linear-gradient(to top, var(--color-secondary), #34d399);">
-                            <div class="chart-bar-label" data-i18n="may">مايو</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-body">
+                            <span class="stat-label">Note maximale</span>
+                            <h3 id="stat-class-high">0</h3>
+                            <span class="stat-hint" id="stat-high-student">—</span>
                         </div>
-                        <div class="chart-bar" style="height: 90%; background: linear-gradient(to top, var(--color-secondary), #34d399);">
-                            <div class="chart-bar-label" data-i18n="june">يونيو</div>
+                        <div class="stat-icon success">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-body">
+                            <span class="stat-label">Note minimale</span>
+                            <h3 id="stat-class-low">0</h3>
+                            <span class="stat-hint" id="stat-low-student">—</span>
+                        </div>
+                        <div class="stat-icon gold">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-body">
+                            <span class="stat-label">Taux de réussite</span>
+                            <h3 id="stat-class-success">0%</h3>
+                            <span class="stat-hint">Élèves ≥ 10/20</span>
+                        </div>
+                        <div class="stat-icon secondary">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
                         </div>
                     </div>
                 </div>
-            </div>
-            
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
+
+                <!-- Charts Section -->
+                <div class="dashboard-grid">
+                    <div class="chart-container">
+                        <h3 class="mb-3">Distribution des notes</h3>
+                        <canvas id="grade-distribution-chart"></canvas>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3 class="mb-3">Moyenne par examen</h3>
+                        <canvas id="exam-average-chart"></canvas>
+                    </div>
+                </div>
+
                 <!-- Top Performers -->
-                <div class="card">
-                    <h3 class="mb-3" data-i18n="top5Students">أفضل 5 طلاب</h3>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th data-i18n="name">الاسم</th>
-                                <th data-i18n="overallAverage">المعدل</th>
-                            </tr>
-                        </thead>
-                        <tbody id="top-performers-body">
-                        </tbody>
-                    </table>
-                </div>
-                
-                <!-- Recent Reports -->
-                <div class="card">
-                    <h3 class="mb-3" data-i18n="recentReports">التقارير الأخيرة</h3>
-                    <div class="card" style="box-shadow: none; border: 1px solid var(--color-border);">
-                        <h4 data-i18n="reportClass10">تقرير الصف العاشر</h4>
-                        <p class="text-light" data-i18n="createdDate" style="margin-bottom: 0.5rem;">تم إنشاؤه: 20 يونيو 2024</p>
-                        <button class="btn btn-secondary btn-lg" style="width: 100%; padding: 0.5rem;" data-i18n="downloadReport">تحميل</button>
-                    </div>
-                    <div class="card" style="box-shadow: none; border: 1px solid var(--color-border); margin-top: 1rem;">
-                        <h4 data-i18n="reportClass11">تقرير الصف الحادي عشر</h4>
-                        <p class="text-light" data-i18n="createdDate" style="margin-bottom: 0.5rem;">تم إنشاؤه: 18 يونيو 2024</p>
-                        <button class="btn btn-secondary btn-lg" style="width: 100%; padding: 0.5rem;" data-i18n="downloadReport">تحميل</button>
+                <div class="card mt-3">
+                    <h3 class="mb-3">Top 5 des élèves</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Moyenne générale</th>
+                                </tr>
+                            </thead>
+                            <tbody id="top-performers-body">
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
-        </main>
+        </div>
     </div>
 
     <!-- JavaScript -->
     <script src="js/api.js"></script>
     <script src="js/main.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/layout.js"></script>
     <script>
+        let currentClassId = null;
+        let gradeDistributionChart = null;
+        let examAverageChart = null;
+
         document.addEventListener('DOMContentLoaded', async () => {
-            const menuToggle = document.getElementById('menu-toggle');
-            if (menuToggle) {
-                menuToggle.style.display = 'inline-flex';
-            }
-            
             if (!window.noqtiAuth.isAuthenticated()) {
                 window.location.href = 'login.html';
                 return;
             }
-            
-            // Load class selector options (we'll just use dummy for now since no classes in DB yet)
+
+            // Load class selector
             const classSelect = document.getElementById('class-select');
-            
-            // Load analytics for first class when page loads or select changes
-            const loadAnalytics = async () => {
-                try {
-                    // For now, use a dummy class ID since we don't have real classes yet
-                    // In a real app, you'd get class ID from the selector
-                    // Let's create a dummy class ID for testing
-                    const dummyClassId = '00000000-0000-0000-0000-000000000001';
-                    const analytics = await window.analyticsAPI.getClassAnalytics(dummyClassId);
-                    
-                    // Update stats widgets
-                    document.getElementById('stat-class-students').textContent = analytics.total_students;
-                    document.getElementById('stat-class-average').textContent = analytics.average_score;
-                    
-                    // For high/low/success, we'll calculate from grade distribution
-                    const gradeDist = analytics.grade_distribution;
-                    // Find min and max (we'll use placeholders since our analytics doesn't track individual grades yet)
-                    document.getElementById('stat-class-high').textContent = 'N/A';
-                    document.getElementById('stat-class-low').textContent = 'N/A';
-                    
-                    // Update success rate (we'll use total processed students as a proxy)
-                    document.getElementById('stat-class-success').textContent = 'N/A';
-                    
-                    // Update top performers
-                    const topPerformersBody = document.getElementById('top-performers-body');
-                    topPerformersBody.innerHTML = '';
-                    analytics.top_performers.forEach(student => {
-                        const tr = document.createElement('tr');
-                        const tdName = document.createElement('td');
-                        tdName.textContent = student.name;
-                        const tdAvg = document.createElement('td');
-                        tdAvg.className = 'text-success';
-                        tdAvg.textContent = student.avg_score;
-                        tr.appendChild(tdName);
-                        tr.appendChild(tdAvg);
-                        topPerformersBody.appendChild(tr);
-                    });
-                } catch (error) {
-                    console.error('Failed to load analytics:', error);
-                    // Use default values if API fails
+            const examSelect = document.getElementById('exam-select');
+
+            try {
+                const classes = await apiRequest('/classes');
+                classSelect.innerHTML = '<option value="">Choisir la classe</option>';
+                classes.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.id;
+                    opt.textContent = c.name;
+                    classSelect.appendChild(opt);
+                });
+            } catch (e) {
+                console.error('Failed to load classes', e);
+                classSelect.innerHTML = '<option value="">Erreur de chargement</option>';
+            }
+
+            // Initialize charts
+            const distCtx = document.getElementById('grade-distribution-chart').getContext('2d');
+            const avgCtx = document.getElementById('exam-average-chart').getContext('2d');
+            gradeDistributionChart = new Chart(distCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['0-5', '5-10', '10-15', '15-20'],
+                    datasets: [{
+                        label: "Nombre d'élèves",
+                        data: [0,0,0,0],
+                        backgroundColor: ['rgba(224,87,76,0.75)', 'rgba(233,162,59,0.75)', 'rgba(38,69,110,0.75)', 'rgba(34,169,110,0.75)'],
+                        borderColor: ['#E0574C', '#E9A23B', '#26456E', '#22A96E'],
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        maxBarThickness: 56
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: 'rgba(15,23,42,0.06)' } },
+                        x: { grid: { display: false } }
+                    }
                 }
-            };
-            
-            classSelect.addEventListener('change', loadAnalytics);
-            loadAnalytics();
+            });
+            examAverageChart = new Chart(avgCtx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Moyenne',
+                        data: [],
+                        backgroundColor: 'rgba(30,58,95,0.78)',
+                        borderColor: '#1E3A5F',
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        maxBarThickness: 56
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, max: 20, grid: { color: 'rgba(15,23,42,0.06)' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // Event listeners
+            classSelect.addEventListener('change', async (e) => {
+                currentClassId = e.target.value;
+                if (!currentClassId) {
+                    examSelect.innerHTML = '<option value="">Sélectionnez d\'abord une classe</option>';
+                    examSelect.disabled = true;
+                    resetStats();
+                    resetCharts();
+                    return;
+                }
+
+                // Load class analytics (all exams + top performers)
+                await loadClassAnalytics();
+
+                // Load exam select options (from exams array)
+                updateExamSelect();
+            });
+
+            examSelect.addEventListener('change', async (e) => {
+                if (e.target.value) {
+                    await loadExamStats(e.target.value);
+                }
+            });
         });
+
+        let classAnalyticsData = null;
+
+        async function loadClassAnalytics() {
+            try {
+                classAnalyticsData = await apiRequest(`/analytics/class/${currentClassId}`);
+
+                // Update exam average chart (all exams)
+                updateExamAverageChart(classAnalyticsData.exams);
+
+                // Update top performers
+                updateTopPerformers(classAnalyticsData.top_performers);
+
+                // If exams exist, select first one; otherwise clear stale exam stats/distribution
+                if (classAnalyticsData.exams.length > 0) {
+                    await loadExamStats(classAnalyticsData.exams[0].exam_label);
+                } else {
+                    resetStats();
+                    updateTopPerformers(classAnalyticsData.top_performers);
+                    updateDistributionChart({'0-5': 0, '5-10': 0, '10-15': 0, '15-20': 0});
+                }
+            } catch (e) {
+                console.error('Failed to load class analytics', e);
+                classAnalyticsData = null;
+                resetStats();
+                resetCharts();
+                if (window.showNotification) {
+                    showNotification('Erreur lors du chargement des analyses', 'error');
+                }
+            }
+        }
+
+        function updateExamSelect() {
+            const examSelect = document.getElementById('exam-select');
+            if (!classAnalyticsData || !classAnalyticsData.exams.length) {
+                examSelect.innerHTML = '<option value="">Aucun examen</option>';
+                examSelect.disabled = true;
+                return;
+            }
+
+            examSelect.innerHTML = '';
+            const defaultOpt = document.createElement('option');
+            defaultOpt.value = '';
+            defaultOpt.textContent = 'Choisir l\'examen';
+            examSelect.appendChild(defaultOpt);
+
+            classAnalyticsData.exams.forEach(exam => {
+                const opt = document.createElement('option');
+                opt.value = exam.exam_label;
+                opt.textContent = exam.exam_label;
+                examSelect.appendChild(opt);
+            });
+
+            examSelect.disabled = false;
+            examSelect.value = classAnalyticsData.exams[0].exam_label;
+        }
+
+        async function loadExamStats(examLabel) {
+            if (!classAnalyticsData) return;
+
+            const examData = classAnalyticsData.exams.find(e => e.exam_label === examLabel);
+            if (!examData) {
+                resetStats();
+                resetCharts();
+                return;
+            }
+
+            // Update stat widgets
+            document.getElementById('stat-class-students').textContent = examData.total_students;
+            document.getElementById('stat-class-average').textContent = examData.average.toFixed(2);
+            document.getElementById('stat-class-high').textContent = examData.max_score.score;
+            document.getElementById('stat-high-student').textContent = examData.max_score.student_name || '—';
+            document.getElementById('stat-class-low').textContent = examData.min_score.score;
+            document.getElementById('stat-low-student').textContent = examData.min_score.student_name || '—';
+            document.getElementById('stat-class-success').textContent = examData.success_rate.toFixed(1) + '%';
+
+            // Update grade distribution chart for this exam
+            updateDistributionChart(examData.distribution);
+        }
+
+        function updateDistributionChart(distribution) {
+            gradeDistributionChart.data.datasets[0].data = [
+                distribution['0-5'],
+                distribution['5-10'],
+                distribution['10-15'],
+                distribution['15-20']
+            ];
+            gradeDistributionChart.update();
+        }
+
+        function updateExamAverageChart(exams) {
+            examAverageChart.data.labels = exams.map(e => e.exam_label);
+            examAverageChart.data.datasets[0].data = exams.map(e => e.average);
+            examAverageChart.update();
+        }
+
+        function updateTopPerformers(topPerformers) {
+            const tbody = document.getElementById('top-performers-body');
+            tbody.innerHTML = '';
+            if (!topPerformers || !topPerformers.length) {
+                tbody.innerHTML = '<tr><td colspan="2" class="text-center">Aucune donnée disponible</td></tr>';
+                return;
+            }
+            topPerformers.forEach(s => {
+                const tr = document.createElement('tr');
+                const tdName = document.createElement('td');
+                tdName.textContent = s.name;
+                const tdAvg = document.createElement('td');
+                tdAvg.className = 'text-success';
+                tdAvg.textContent = s.avg_score.toFixed(2);
+                tr.appendChild(tdName);
+                tr.appendChild(tdAvg);
+                tbody.appendChild(tr);
+            });
+        }
+
+        function resetStats() {
+            document.getElementById('stat-class-students').textContent = '0';
+            document.getElementById('stat-class-average').textContent = '0';
+            document.getElementById('stat-class-high').textContent = '0';
+            document.getElementById('stat-high-student').textContent = '—';
+            document.getElementById('stat-class-low').textContent = '0';
+            document.getElementById('stat-low-student').textContent = '—';
+            document.getElementById('stat-class-success').textContent = '0%';
+            document.getElementById('top-performers-body').innerHTML = '';
+        }
+
+        function resetCharts() {
+            updateDistributionChart({'0-5':0,'5-10':0,'10-15':0,'15-20':0});
+            updateExamAverageChart([]);
+        }
     </script>
 </body>
 </html>

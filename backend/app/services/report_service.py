@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
-from typing import Optional, List
+from typing import Optional
 from uuid import UUID
-from weasyprint import HTML
+import html
 import io
 from ..models.class_ import Class
 from ..models.student import Student
@@ -10,56 +10,99 @@ from ..models.grade_sheet import GradeSheet
 from .analytics_service import get_class_analytics
 
 
+# ─── Filtre qualité des noms ────────────────────────────────────────────────
+def _is_valid_student_name(name: str) -> bool:
+    """Rejeter les noms qui sont clairement des artefacts OCR."""
+    if not name or len(name.strip()) < 3:
+        return False
+    # Rejeter les noms qui ne contiennent que des majuscules isolées (ex: "AL", "IR")
+    stripped = name.strip()
+    if len(stripped) <= 2:
+        return False
+    # Rejeter si le nom contient des parenthèses (artefact OCR ex: "D )10 LAHRACH, Ali")
+    if ")" in stripped or "(" in stripped:
+        return False
+    return True
+
+
+# ─── Dédoublonnage : garder une seule note par étudiant par examen ──────────
+def _get_unique_student_grades(db: Session, class_id: UUID, exam_label: str):
+    """
+    Récupère une seule note par étudiant pour un examen donné.
+    En cas de doublons, prend la note la plus récente (created_at desc).
+    """
+    rows = (
+        db.query(Student, Grade)
+        .join(Grade, Grade.student_id == Student.id)
+        .join(GradeSheet, Grade.grade_sheet_id == GradeSheet.id)
+        .filter(
+            GradeSheet.class_id == class_id,
+            Grade.subject == exam_label,
+            Grade.score.isnot(None),
+        )
+        .order_by(Grade.created_at.desc())
+        .all()
+    )
+
+    latest_by_student = {}
+    for student, grade in rows:
+        if not _is_valid_student_name(student.name):
+            continue
+        if student.id not in latest_by_student:
+            latest_by_student[student.id] = (student, grade)
+
+    return sorted(latest_by_student.values(), key=lambda pair: pair[0].name)
+
+
+# ─── Rapport global de classe ────────────────────────────────────────────────
 def generate_class_report_html(db: Session, class_id: UUID) -> str:
     class_ = db.query(Class).filter(Class.id == class_id).first()
     if not class_:
         return ""
-    
+
     analytics = get_class_analytics(db, class_id)
-    students = db.query(Student).filter(Student.class_id == class_id).all()
-    
+    dist = analytics.get("grade_distribution") or {}
+    safe_class_name = html.escape(class_.name)
+    safe_year = html.escape(class_.academic_year or "غير محدد")
+
     html_content = f"""
     <!DOCTYPE html>
     <html>
     <head>
         <meta charset="UTF-8">
-        <title>تقرير الفصل - {class_.name}</title>
+        <title>تقرير الفصل - {safe_class_name}</title>
         <style>
             body {{ font-family: Arial, sans-serif; direction: rtl; padding: 20px; }}
             h1 {{ color: #1E3A8A; text-align: center; }}
-            .stats {{ display: flex; justify-content: space-around; margin: 20px 0; }}
-            .stat-box {{ border: 1px solid #ddd; padding: 15px; border-radius: 8px; }}
+            .stats {{ display: flex; justify-content: space-around; margin: 20px 0; flex-wrap: wrap; gap: 10px; }}
+            .stat-box {{ border: 1px solid #ddd; padding: 15px; border-radius: 8px; min-width: 150px; }}
             table {{ width: 100%; border-collapse: collapse; margin-top: 20px; }}
             th, td {{ border: 1px solid #ddd; padding: 8px; text-align: right; }}
             th {{ background-color: #f2f2f2; }}
         </style>
     </head>
     <body>
-        <h1>تقرير الفصل: {class_.name}</h1>
-        <h2>العام الدراسي: {class_.academic_year or 'غير محدد'}</h2>
-        
+        <h1>تقرير الفصل: {safe_class_name}</h1>
+        <h2>العام الدراسي: {safe_year}</h2>
+
         <div class="stats">
-            <div class="stat-box">
-                <strong>عدد الطلاب:</strong> {analytics['total_students']}
-            </div>
-            <div class="stat-box">
-                <strong>المعدل العام:</strong> {analytics['average_score']}
-            </div>
+            <div class="stat-box"><strong>عدد الطلاب:</strong> {analytics['total_students']}</div>
+            <div class="stat-box"><strong>المعدل العام:</strong> {analytics['average_score']}</div>
         </div>
-        
+
         <h3>توزيع الدرجات</h3>
         <table>
             <tr><th>الفئة</th><th>العدد</th></tr>
-            <tr><td>16-20</td><td>{analytics['grade_distribution']['16-20']}</td></tr>
-            <tr><td>12-15.9</td><td>{analytics['grade_distribution']['12-15.9']}</td></tr>
-            <tr><td>10-11.9</td><td>{analytics['grade_distribution']['10-11.9']}</td></tr>
-            <tr><td>0-9.9</td><td>{analytics['grade_distribution']['0-9.9']}</td></tr>
+            <tr><td>16-20</td><td>{dist.get('16-20', 0)}</td></tr>
+            <tr><td>12-15.9</td><td>{dist.get('12-15.9', 0)}</td></tr>
+            <tr><td>10-11.9</td><td>{dist.get('10-11.9', 0)}</td></tr>
+            <tr><td>0-9.9</td><td>{dist.get('0-9.9', 0)}</td></tr>
         </table>
-        
+
         <h3>أفضل 5 طلاب</h3>
         <table>
             <tr><th>الاسم</th><th>المعدل</th></tr>
-            {''.join([f'<tr><td>{s["name"]}</td><td>{s["avg_score"]}</td></tr>' for s in analytics['top_performers']])}
+            {''.join([f"<tr><td>{html.escape(str(s['name']))}</td><td>{s['avg_score']}</td></tr>" for s in analytics['top_performers']])}
         </table>
     </body>
     </html>
@@ -71,8 +114,8 @@ def generate_class_report_pdf(db: Session, class_id: UUID) -> Optional[bytes]:
     html_content = generate_class_report_html(db, class_id)
     if not html_content:
         return None
-    
     try:
+        from weasyprint import HTML
         pdf_bytes = io.BytesIO()
         HTML(string=html_content).write_pdf(pdf_bytes)
         pdf_bytes.seek(0)
@@ -82,66 +125,240 @@ def generate_class_report_pdf(db: Session, class_id: UUID) -> Optional[bytes]:
         return None
 
 
-def generate_class_report_for_sheet_html(db: Session, class_id: UUID, grade_sheet_id: UUID) -> str:
+# ─── Rapport par examen (corrigé) ────────────────────────────────────────────
+def generate_exam_report_html(db: Session, class_id: UUID, exam_label: str) -> str:
     class_ = db.query(Class).filter(Class.id == class_id).first()
-    grade_sheet = db.query(GradeSheet).filter(GradeSheet.id == grade_sheet_id).first()
-    if not class_ or not grade_sheet:
+    if not class_:
         return ""
 
-    # Get all grades for this sheet
-    grades = db.query(Grade).filter(Grade.grade_sheet_id == grade_sheet_id).all()
-    # Get all students for class
-    students = {s.id: s for s in db.query(Student).filter(Student.class_id == class_id).all()}
+    # ✅ Une seule note par étudiant, noms valides uniquement
+    student_grades = _get_unique_student_grades(db, class_id, exam_label)
 
-    # Group grades by student id
-    student_grades = {}
-    for g in grades:
-        if g.student_id not in student_grades:
-            student_grades[g.student_id] = []
-        student_grades[g.student_id].append(g)
+    total = len(student_grades)
+    if total == 0:
+        return ""
 
-    # Get exam labels from extracted_data or use subjects
-    exam_labels = []
-    if grade_sheet.extracted_data and "exam_labels" in grade_sheet.extracted_data:
-        exam_labels = grade_sheet.extracted_data["exam_labels"]
-    else:
-        # Collect all unique subjects from grades
-        subjects = set([g.subject for g in grades])
-        exam_labels = sorted(subjects)
+    scores = [g.score for _, g in student_grades]
+    average = round(sum(scores) / total, 2) if scores else 0
+    max_score = max(scores) if scores else 0
+    min_score = min(scores) if scores else 0
+    success_count = sum(1 for s in scores if s >= 10)
+    success_rate = round((success_count / total) * 100, 2) if total > 0 else 0
 
-    # Calculate stats
-    all_scores = [g.score for g in grades if g.score is not None]
-    total_students = len(student_grades)
-    average_score = round(sum(all_scores)/len(all_scores), 1) if all_scores else 0
+    max_student = html.escape(next((s.name for s, g in student_grades if g.score == max_score), ""))
+    min_student = html.escape(next((s.name for s, g in student_grades if g.score == min_score), ""))
+    safe_exam_label = html.escape(exam_label)
+    safe_class_name = html.escape(class_.name)
+    safe_year = html.escape(class_.academic_year or "غير محدد")
+
+    # Distribution
+    distribution = {"0-5": 0, "5-10": 0, "10-15": 0, "15-20": 0}
+    for score in scores:
+        if score < 5:
+            distribution["0-5"] += 1
+        elif score < 10:
+            distribution["5-10"] += 1
+        elif score < 15:
+            distribution["10-15"] += 1
+        else:
+            distribution["15-20"] += 1
 
     html_content = f"""
     <!DOCTYPE html>
     <html>
     <head>
         <meta charset="UTF-8">
-        <title>تقرير ورقة الدرجات - {class_.name}</title>
+        <title>تقرير الامتحان: {safe_exam_label} - {safe_class_name}</title>
+        <style>
+            body {{ font-family: Arial, sans-serif; direction: rtl; padding: 20px; font-size: 14px; }}
+            h1 {{ color: #1E3A8A; text-align: center; font-size: 20px; }}
+            h2, h3 {{ text-align: center; color: #333; }}
+            .stats {{ display: flex; flex-wrap: wrap; justify-content: space-around; gap: 12px; margin: 20px 0; }}
+            .stat-box {{
+                border: 1px solid #ddd;
+                padding: 12px 18px;
+                border-radius: 8px;
+                min-width: 160px;
+                text-align: center;
+                background: #f9f9f9;
+            }}
+            .stat-box strong {{ display: block; color: #555; font-size: 12px; margin-bottom: 4px; }}
+            .stat-box span {{ font-size: 18px; font-weight: bold; color: #1E3A8A; }}
+            table {{ width: 100%; border-collapse: collapse; margin-top: 15px; }}
+            th, td {{ border: 1px solid #ddd; padding: 8px 12px; text-align: right; }}
+            th {{ background-color: #1E3A8A; color: white; }}
+            tr:nth-child(even) {{ background-color: #f5f5f5; }}
+            .success {{ color: green; font-weight: bold; }}
+            .fail {{ color: red; }}
+            .section-title {{
+                margin-top: 30px;
+                padding: 8px;
+                background: #1E3A8A;
+                color: white;
+                border-radius: 4px;
+                font-size: 15px;
+            }}
+        </style>
+    </head>
+    <body>
+        <h1>تقرير الامتحان: {safe_exam_label}</h1>
+        <h2>الفصل: {safe_class_name}</h2>
+        <h3>العام الدراسي: {safe_year}</h3>
+
+        <p class="section-title">توزيع الدرجات</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>الفئة</th>
+                    <th>عدد الطلاب</th>
+                    <th>النسبة المئوية</th>
+                </tr>
+            </thead>
+            <tbody>
+    """
+
+    for interval, count in distribution.items():
+        pct = round((count / total) * 100, 2) if total > 0 else 0
+        html_content += f"""
+                <tr>
+                    <td>{interval}</td>
+                    <td>{count}</td>
+                    <td>{pct}%</td>
+                </tr>
+        """
+
+    html_content += f"""
+            </tbody>
+        </table>
+
+        <p class="section-title">تحليل وإحصائيات</p>
+        <div class="stats">
+            <div class="stat-box">
+                <strong>عدد الطلاب</strong>
+                <span>{total}</span>
+            </div>
+            <div class="stat-box">
+                <strong>المعدل العام</strong>
+                <span>{average}</span>
+            </div>
+            <div class="stat-box">
+                <strong>الدرجة العليا</strong>
+                <span>{max_score}</span>
+                <small>{max_student}</small>
+            </div>
+            <div class="stat-box">
+                <strong>الدرجة الصغرى</strong>
+                <span>{min_score}</span>
+                <small>{min_student}</small>
+            </div>
+            <div class="stat-box">
+                <strong>معدل النجاح</strong>
+                <span>{success_rate}%</span>
+            </div>
+        </div>
+
+        <p class="section-title">الدرجات التفصيلية</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>الاسم</th>
+                    <th>الدرجة / 20</th>
+                    <th>النتيجة</th>
+                </tr>
+            </thead>
+            <tbody>
+    """
+
+    for i, (student, grade) in enumerate(student_grades, 1):
+        result_class = "success" if grade.score >= 10 else "fail"
+        result_text = "ناجح ✓" if grade.score >= 10 else "راسب ✗"
+        html_content += f"""
+                <tr>
+                    <td>{i}</td>
+                    <td>{html.escape(student.name)}</td>
+                    <td>{grade.score}</td>
+                    <td class="{result_class}">{result_text}</td>
+                </tr>
+        """
+
+    html_content += """
+            </tbody>
+        </table>
+    </body>
+    </html>
+    """
+    return html_content
+
+
+def generate_exam_report_pdf(db: Session, class_id: UUID, exam_label: str) -> Optional[bytes]:
+    html_content = generate_exam_report_html(db, class_id, exam_label)
+    if not html_content:
+        return None
+    try:
+        from weasyprint import HTML
+        pdf_bytes = io.BytesIO()
+        HTML(string=html_content).write_pdf(pdf_bytes)
+        pdf_bytes.seek(0)
+        return pdf_bytes.read()
+    except Exception as e:
+        print(f"PDF generation error for exam {exam_label}: {e}")
+        return None
+
+
+# ─── Rapport par feuille spécifique ──────────────────────────────────────────
+def generate_class_report_for_sheet_html(db: Session, class_id: UUID, grade_sheet_id: UUID) -> str:
+    class_ = db.query(Class).filter(Class.id == class_id).first()
+    grade_sheet = db.query(GradeSheet).filter(GradeSheet.id == grade_sheet_id).first()
+    if not class_ or not grade_sheet:
+        return ""
+
+    grades = db.query(Grade).filter(Grade.grade_sheet_id == grade_sheet_id).all()
+    students = {s.id: s for s in db.query(Student).filter(Student.class_id == class_id).all()}
+
+    student_grades = {}
+    for g in grades:
+        if g.student_id not in student_grades:
+            student_grades[g.student_id] = []
+        student_grades[g.student_id].append(g)
+
+    exam_labels = []
+    if grade_sheet.extracted_data and "exam_labels" in grade_sheet.extracted_data:
+        exam_labels = grade_sheet.extracted_data["exam_labels"]
+    else:
+        subjects = set([g.subject for g in grades])
+        exam_labels = sorted(subjects)
+
+    all_scores = [g.score for g in grades if g.score is not None]
+    total_students = len(student_grades)
+    average_score = round(sum(all_scores) / len(all_scores), 1) if all_scores else 0
+
+    safe_class_name = html.escape(class_.name)
+    html_content = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <title>تقرير ورقة الدرجات - {safe_class_name}</title>
         <style>
             body {{ font-family: Arial, sans-serif; direction: rtl; padding: 20px; }}
             h1 {{ color: #1E3A8A; text-align: center; }}
-            .stats {{ display: flex; justify-content: space-around; margin: 20px 0; }}
+            .stats {{ display: flex; justify-content: space-around; margin: 20px 0; flex-wrap: wrap; gap: 10px; }}
             .stat-box {{ border: 1px solid #ddd; padding: 15px; border-radius: 8px; }}
             table {{ width: 100%; border-collapse: collapse; margin-top: 20px; }}
             th, td {{ border: 1px solid #ddd; padding: 8px; text-align: right; }}
-            th {{ background-color: #f2f2f2; }}
+            th {{ background-color: #1E3A8A; color: white; }}
+            tr:nth-child(even) {{ background-color: #f5f5f5; }}
         </style>
     </head>
     <body>
         <h1>تقرير ورقة الدرجات</h1>
-        <h2>الفصل: {class_.name}</h2>
+        <h2>الفصل: {safe_class_name}</h2>
         <h3>تاريخ الرفع: {grade_sheet.created_at.strftime('%Y-%m-%d')}</h3>
 
         <div class="stats">
-            <div class="stat-box">
-                <strong>عدد الطلاب:</strong> {total_students}
-            </div>
-            <div class="stat-box">
-                <strong>المعدل العام:</strong> {average_score}
-            </div>
+            <div class="stat-box"><strong>عدد الطلاب:</strong> {total_students}</div>
+            <div class="stat-box"><strong>المعدل العام:</strong> {average_score}</div>
         </div>
 
         <h3>الدرجات التفصيلية</h3>
@@ -149,7 +366,7 @@ def generate_class_report_for_sheet_html(db: Session, class_id: UUID, grade_shee
             <thead>
                 <tr>
                     <th>الاسم</th>
-                    {''.join([f'<th>{label}</th>' for label in exam_labels])}
+                    {''.join([f'<th>{html.escape(str(label))}</th>' for label in exam_labels])}
                     <th>المعدل</th>
                 </tr>
             </thead>
@@ -157,21 +374,18 @@ def generate_class_report_for_sheet_html(db: Session, class_id: UUID, grade_shee
     """
 
     for student_id, student_grade_list in student_grades.items():
-        student = students.get(student_id, None)
-        if not student:
+        student = students.get(student_id)
+        if not student or not _is_valid_student_name(student.name):
             continue
-        
-        scores = {}
-        for g in student_grade_list:
-            scores[g.subject] = g.score
-        
-        row_scores = [scores.get(label, '') for label in exam_labels]
-        valid_scores = [s for s in row_scores if s is not None and s != '']
-        student_avg = round(sum(valid_scores)/len(valid_scores), 1) if valid_scores else 0
+
+        scores = {g.subject: g.score for g in student_grade_list}
+        row_scores = [scores.get(label) for label in exam_labels]
+        valid_scores = [s for s in row_scores if s is not None]
+        student_avg = round(sum(valid_scores) / len(valid_scores), 1) if valid_scores else 0
 
         html_content += f"""
             <tr>
-                <td>{student.name}</td>
+                <td>{html.escape(student.name)}</td>
                 {''.join([f'<td>{s if s is not None else ""}</td>' for s in row_scores])}
                 <td>{student_avg}</td>
             </tr>
@@ -190,8 +404,8 @@ def generate_class_report_for_sheet_pdf(db: Session, class_id: UUID, grade_sheet
     html_content = generate_class_report_for_sheet_html(db, class_id, grade_sheet_id)
     if not html_content:
         return None
-    
     try:
+        from weasyprint import HTML
         pdf_bytes = io.BytesIO()
         HTML(string=html_content).write_pdf(pdf_bytes)
         pdf_bytes.seek(0)

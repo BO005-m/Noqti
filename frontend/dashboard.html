@@ -1,209 +1,413 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="fr" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="dashboard">لوحة التحكم | Noqti</title>
-    
+    <title>Tableau de bord | Noqti</title>
+
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="assets/images/noqti-logo.png">
-    
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
     <!-- CSS -->
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/responsive.css">
 </head>
-<body>
+<body data-page="dashboard">
     <div class="dashboard-layout">
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <a href="dashboard.html" class="logo" style="gap: var(--spacing-sm);">
-                    <img src="assets/images/noqti-logo.png" alt="Noqti Logo" style="max-height: 36px; width: auto;">
-                    <span data-i18n="appName">نقطي</span>
-                </a>
-            </div>
-            
-            <nav class="sidebar-nav">
-                <a href="dashboard.html" class="active">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="14" width="7" height="7"></rect>
-                        <rect x="3" y="14" width="7" height="7"></rect>
-                    </svg>
-                    <span data-i18n="dashboard">لوحة التحكم</span>
-                </a>
-                <a href="upload.html">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                        <polyline points="17 8 12 3 7 8"></polyline>
-                        <line x1="12" y1="3" x2="12" y2="15"></line>
-                    </svg>
-                    <span data-i18n="upload">رفع صورة</span>
-                </a>
-                <a href="analytics.html">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="12" y1="20" x2="12" y2="10"></line>
-                        <line x1="18" y1="20" x2="18" y2="4"></line>
-                        <line x1="6" y1="20" x2="6" y2="16"></line>
-                    </svg>
-                    <span data-i18n="analytics">التحليلات</span>
-                </a>
-                <a href="reports.html">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                    </svg>
-                    <span data-i18n="reports">التقارير</span>
-                </a>
-                <a href="settings.html">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="3"></circle>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                    </svg>
-                    <span data-i18n="settings">الإعدادات</span>
-                </a>
-            </nav>
-        </aside>
-        
-        <!-- Main Content -->
-        <main class="dashboard-main">
-            <div class="dashboard-header">
-                <div>
-                    <button class="menu-toggle btn btn-outline" style="display: none;" id="menu-toggle">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <line x1="3" y1="12" x2="21" y2="12"></line>
-                            <line x1="3" y1="6" x2="21" y2="6"></line>
-                            <line x1="3" y1="18" x2="21" y2="18"></line>
-                        </svg>
-                    </button>
-                    <h2 data-i18n="welcomeBack">مرحبًا بعودتك!</h2>
-                </div>
-                <select class="lang-selector">
-                    <option value="ar">العربية</option>
-                    <option value="fr">Français</option>
-                    <option value="en">English</option>
-                </select>
-            </div>
-            
-            <!-- Stats Grid -->
-            <div class="stats-grid">
-                <div class="card stat-card">
-                    <div class="card-icon primary">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="3" y="3" width="7" height="7"></rect>
-                            <rect x="14" y="3" width="7" height="7"></rect>
-                            <rect x="14" y="14" width="7" height="7"></rect>
-                            <rect x="3" y="14" width="7" height="7"></rect>
-                        </svg>
-                    </div>
+        <!-- Sidebar (rendered by js/layout.js) -->
+        <aside class="sidebar" id="app-sidebar"></aside>
+
+        <!-- Main Column -->
+        <div class="dashboard-main">
+            <!-- Topbar (rendered by js/layout.js) -->
+            <header class="topbar" id="app-topbar"></header>
+
+            <div class="page-content">
+                <div class="page-heading">
                     <div>
-                        <h3 id="stat-total-classes">5</h3>
-                        <p data-i18n="totalClasses">عدد الفصول</p>
+                        <h1 id="dashboard-greeting">Bonjour 👋</h1>
+                        <p id="dashboard-subtitle">Voici l'aperçu de votre activité pédagogique.</p>
+                    </div>
+                    <div class="page-heading-actions" id="dashboard-actions"></div>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-body">
+                            <span class="stat-label" id="label-classes">Classes assignées</span>
+                            <h3 id="stat-classes">0</h3>
+                            <span class="stat-hint" id="hint-classes">—</span>
+                        </div>
+                        <div class="stat-icon primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-body">
+                            <span class="stat-label">Élèves suivis</span>
+                            <h3 id="stat-students">0</h3>
+                            <span class="stat-hint">Élèves enregistrés</span>
+                        </div>
+                        <div class="stat-icon gold">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-body">
+                            <span class="stat-label">Copies extraites via IA</span>
+                            <h3 id="stat-sheets">0</h3>
+                            <span class="stat-hint">Feuilles validées</span>
+                        </div>
+                        <div class="stat-icon secondary">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="13" y2="17"></line></svg>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-body">
+                            <span class="stat-label">Moyenne générale</span>
+                            <h3 id="stat-average">—</h3>
+                            <span class="stat-hint" id="hint-average">Sur 20</span>
+                        </div>
+                        <div class="stat-icon info">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                        </div>
                     </div>
                 </div>
-                
-                <div class="card stat-card">
-                    <div class="card-icon secondary">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                        </svg>
+
+                <!-- Main grid -->
+                <div class="dashboard-grid">
+                    <!-- Chart -->
+                    <div class="card">
+                        <div class="card-title">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"></line><line x1="18" y1="20" x2="18" y2="4"></line><line x1="6" y1="20" x2="6" y2="16"></line></svg>
+                            <span id="chart-title">Suivi des Classes</span>
+                        </div>
+                        <canvas id="class-average-chart" height="150"></canvas>
+                        <p class="form-text mt-3" id="chart-empty" style="display:none;">Aucune note disponible pour le moment.</p>
                     </div>
-                    <div>
-                        <h3 id="stat-total-students">125</h3>
-                        <p data-i18n="totalStudents">عدد الطلاب</p>
+
+                    <!-- AI insights -->
+                    <div class="card">
+                        <div class="card-title">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6 4.6 1.9-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"></path><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"></path></svg>
+                            <span>Analyses &amp; Recommandations IA</span>
+                        </div>
+                        <div id="insights-container">
+                            <p class="form-text">Chargement des analyses…</p>
+                        </div>
                     </div>
-                </div>
-                
-                <div class="card stat-card">
-                    <div class="card-icon primary">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                            <polyline points="14 2 14 8 20 8"></polyline>
-                        </svg>
+
+                    <!-- Classes table -->
+                    <div class="card span-2">
+                        <div class="card-title">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+                            <span id="classes-title">Suivi des Classes</span>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Classe</th>
+                                        <th>Niveau</th>
+                                        <th>Élèves</th>
+                                        <th>Moyenne</th>
+                                        <th>Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="classes-body">
+                                    <tr><td colspan="5" class="text-center">Aucune donnée disponible</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
-                    <div>
-                        <h3 id="stat-processed-sheets">42</h3>
-                        <p data-i18n="processedSheets">الورقات المعالجة</p>
+
+                    <!-- Recent extractions -->
+                    <div class="card">
+                        <div class="card-title">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="12" x2="17" y2="12"></line></svg>
+                            <span>Dernières extractions</span>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Classe</th>
+                                        <th>Date</th>
+                                        <th>Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="extractions-body">
+                                    <tr><td colspan="3" class="text-center">Aucune extraction</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Quick actions -->
+                    <div class="card">
+                        <div class="card-title">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                            <span>Actions rapides</span>
+                        </div>
+                        <div class="quick-actions">
+                            <a class="quick-action" href="upload.html">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                                <span>Scanner un lot de copies</span>
+                            </a>
+                            <a class="quick-action" href="analytics.html">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"></line><line x1="18" y1="20" x2="18" y2="4"></line><line x1="6" y1="20" x2="6" y2="16"></line></svg>
+                                <span>Analyser les notes</span>
+                            </a>
+                            <a class="quick-action" href="reports.html">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                                <span>Exporter vers le bulletin</span>
+                            </a>
+                            <a class="quick-action" href="settings.html">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82V9a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                                <span>Gérer les classes</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
-            
-            <!-- Quick Actions -->
-            <div class="card mb-4">
-                <h3 class="mb-3" data-i18n="uploadGradeSheet">رفع ورقة درجات جديدة</h3>
-                <a href="upload.html" class="btn btn-primary" data-i18n="uploadBtn">رفع صورة</a>
-            </div>
-            
-            <!-- Recent Activity -->
-            <div class="card">
-                <h3 class="mb-3" data-i18n="recentActivity">النشاط الأخير</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th data-i18n="operation">العملية</th>
-                            <th data-i18n="class">الفصل</th>
-                            <th data-i18n="date">التاريخ</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td data-i18n="uploadGradeSheetRow">رفع ورقة درجات</td>
-                            <td data-i18n="class10">الصف العاشر</td>
-                            <td data-i18n="today">اليوم</td>
-                        </tr>
-                        <tr>
-                            <td data-i18n="generateReportRow">إنشاء تقرير</td>
-                            <td data-i18n="class11">الصف الحادي عشر</td>
-                            <td data-i18n="yesterday">أمس</td>
-                        </tr>
-                        <tr>
-                            <td data-i18n="analyzeDataRow">تحليل بيانات</td>
-                            <td data-i18n="class12">الصف الثاني عشر</td>
-                            <td data-i18n="twoDaysAgo">منذ يومين</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </main>
+        </div>
     </div>
 
     <!-- JavaScript -->
     <script src="js/api.js"></script>
     <script src="js/main.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/layout.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', async () => {
-            // Show menu toggle on mobile
-            const menuToggle = document.getElementById('menu-toggle');
-            if (menuToggle) {
-                menuToggle.style.display = 'inline-flex';
-            }
+        let classAverageChart = null;
 
-            // Check if user is logged in
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text == null ? '' : text;
+            return div.innerHTML;
+        }
+
+        function currentRole() {
+            const user = window.noqtiAuth.getUser();
+            const role = (user && user.role ? String(user.role) : '').toUpperCase();
+            return (role === 'ADMIN' || role === 'SUPER_ADMIN') ? 'DIRECTOR' : 'TEACHER';
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
             if (!window.noqtiAuth.isAuthenticated()) {
                 window.location.href = 'login.html';
                 return;
             }
 
-            // Load real dashboard stats from backend
-            try {
-                const stats = await window.analyticsAPI.getDashboardStats();
-                document.getElementById('stat-total-classes').textContent = stats.total_classes;
-                document.getElementById('stat-total-students').textContent = stats.total_students;
-                document.getElementById('stat-processed-sheets').textContent = stats.processed_sheets;
-            } catch (error) {
-                console.error('Failed to load dashboard stats:', error);
-            }
+            const role = currentRole();
+            const user = window.noqtiAuth.getUser();
+            const name = (user && user.name) ? user.name : '';
+
+            // Role-aware heading
+            document.getElementById('dashboard-greeting').innerHTML =
+                'Bonjour' + (name ? ', ' + escapeHtml(name) : '') + ' ! 👋' +
+                ' <span class="ar">| مرحبًا</span>';
+            document.getElementById('dashboard-subtitle').textContent = role === 'DIRECTOR'
+                ? "Vue d'ensemble de la réussite scolaire, du suivi des enseignants et des rapports d'établissement."
+                : "Voici l'aperçu de votre progression, de vos classes et de vos résultats pédagogiques.";
+
+            document.getElementById('label-classes').textContent = role === 'DIRECTOR'
+                ? "Classes de l'établissement" : 'Classes assignées';
+            document.getElementById('chart-title').textContent = role === 'DIRECTOR'
+                ? 'Évolution de la Moyenne Générale par Niveau'
+                : 'Suivi des Classes — Moyenne Générale';
+            document.getElementById('classes-title').textContent = role === 'DIRECTOR'
+                ? "Suivi d'Activité Pédagogique" : 'Suivi des Classes';
+
+            // Heading actions
+            document.getElementById('dashboard-actions').innerHTML = role === 'DIRECTOR'
+                ? '<a class="btn btn-primary" href="reports.html">Exporter le Rapport Annuel</a>' +
+                  '<a class="btn btn-outline" href="settings.html">Configuration</a>'
+                : '<a class="btn btn-primary" href="upload.html">+ Nouveau scan / Rapport</a>' +
+                  '<a class="btn btn-secondary" href="analytics.html">Analyser</a>';
+
+            // ---- Load data ----
+            let summary = null;
+            let classes = [];
+            let sheets = [];
+            try { summary = await apiRequest('/analytics/dashboard'); } catch (e) { console.error(e); }
+            try { classes = await apiRequest('/classes'); } catch (e) { console.error(e); }
+            try { sheets = await window.gradeSheetsAPI.getAll(); } catch (e) { console.error(e); }
+
+            document.getElementById('stat-classes').textContent = summary ? (summary.total_classes || 0) : 0;
+            document.getElementById('stat-students').textContent = summary ? (summary.total_students || 0) : 0;
+            document.getElementById('stat-sheets').textContent = summary ? (summary.processed_sheets || 0) : 0;
+            document.getElementById('hint-classes').textContent = classes.length
+                ? classes.map(c => c.level || c.name).slice(0, 3).join(', ')
+                : 'Aucune classe';
+
+            // Per-class analytics
+            const perClass = await Promise.all(classes.map(async (c) => {
+                try {
+                    const data = await apiRequest('/analytics/class/' + c.id);
+                    const exams = (data.exams || []).filter(e => e.total_students > 0);
+                    const avg = exams.length
+                        ? exams.reduce((s, e) => s + e.average, 0) / exams.length : null;
+                    const success = exams.length
+                        ? exams.reduce((s, e) => s + e.success_rate, 0) / exams.length : null;
+                    const students = exams.length
+                        ? Math.max.apply(null, exams.map(e => e.total_students)) : 0;
+                    return { id: c.id, name: c.name, level: c.level || '—', avg: avg, success: success, students: students };
+                } catch (e) {
+                    return { id: c.id, name: c.name, level: c.level || '—', avg: null, success: null, students: 0 };
+                }
+            }));
+
+            const withData = perClass.filter(c => c.avg !== null);
+            const overallAvg = withData.length
+                ? withData.reduce((s, c) => s + c.avg, 0) / withData.length : null;
+            document.getElementById('stat-average').textContent = overallAvg !== null
+                ? overallAvg.toFixed(1) + ' / 20' : '—';
+            document.getElementById('hint-average').textContent = withData.length
+                ? 'Basée sur ' + withData.length + ' classe(s)' : 'Aucune note disponible';
+
+            renderClassesTable(perClass, role);
+            renderInsights(withData, overallAvg);
+            renderExtractions(sheets);
+            renderChart(perClass, withData, role);
         });
+
+        function renderClassesTable(perClass, role) {
+            const tbody = document.getElementById('classes-body');
+            if (!perClass.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center">Aucune classe enregistrée</td></tr>';
+                return;
+            }
+            tbody.innerHTML = perClass.map(c => {
+                const avg = c.avg !== null ? c.avg.toFixed(2) + ' / 20' : '—';
+                let badge = '<span class="status-badge status-processing">En attente</span>';
+                if (c.avg !== null && c.avg >= 14) badge = '<span class="status-badge status-validated">À jour</span>';
+                else if (c.avg !== null && c.avg >= 10) badge = '<span class="status-badge status-warning">À surveiller</span>';
+                else if (c.avg !== null) badge = '<span class="status-badge status-error">Soutien requis</span>';
+                return '<tr>' +
+                    '<td>' + escapeHtml(c.name) + '</td>' +
+                    '<td>' + escapeHtml(c.level) + '</td>' +
+                    '<td>' + (c.students || 0) + '</td>' +
+                    '<td>' + avg + '</td>' +
+                    '<td>' + badge + '</td>' +
+                    '</tr>';
+            }).join('');
+        }
+
+        function renderInsights(withData, overallAvg) {
+            const container = document.getElementById('insights-container');
+            if (!withData.length) {
+                container.innerHTML = '<p class="form-text">Aucune donnée analysée pour le moment. Importez des copies pour générer des recommandations.</p>';
+                return;
+            }
+            const sorted = withData.slice().sort((a, b) => b.avg - a.avg);
+            const best = sorted[0];
+            const worst = sorted[sorted.length - 1];
+            const avgSuccess = sorted.reduce((s, c) => s + (c.success || 0), 0) / sorted.length;
+
+            container.innerHTML =
+                '<div class="insight-item">' +
+                    '<div class="insight-icon up"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>' +
+                    '<div><strong>Point fort général</strong>' +
+                    '<span>Meilleure moyenne en <b>' + escapeHtml(best.name) + '</b> (' + best.avg.toFixed(2) + '/20).</span></div>' +
+                '</div>' +
+                '<div class="insight-item">' +
+                    '<div class="insight-icon down"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>' +
+                    '<div><strong>Lacune identifiée</strong>' +
+                    '<span>Difficultés en <b>' + escapeHtml(worst.name) + '</b> (' + worst.avg.toFixed(2) + '/20).</span></div>' +
+                '</div>' +
+                '<div class="insight-item">' +
+                    '<div class="insight-icon up"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg></div>' +
+                    '<div><strong>Taux de réussite global</strong>' +
+                    '<span>' + avgSuccess.toFixed(1) + '% des élèves atteignent la moyenne (10/20).</span></div>' +
+                '</div>' +
+                '<div class="insight-item">' +
+                    '<div class="insight-icon up"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6 4.6 1.9-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"></path></svg></div>' +
+                    '<div><strong>Moyenne générale</strong>' +
+                    '<span>' + overallAvg.toFixed(2) + '/20 sur l\'ensemble des classes suivies.</span></div>' +
+                '</div>';
+        }
+
+        function renderExtractions(sheets) {
+            const tbody = document.getElementById('extractions-body');
+            if (!sheets || !sheets.length) {
+                tbody.innerHTML = '<tr><td colspan="3" class="text-center">Aucune extraction</td></tr>';
+                return;
+            }
+            tbody.innerHTML = sheets.slice(0, 5).map(item => {
+                const date = item.created_at
+                    ? new Date(item.created_at).toLocaleDateString('fr-FR') : '—';
+                let badge = '<span class="status-badge status-up">Uploadé</span>';
+                if (item.status === 'VALIDATED') badge = '<span class="status-badge status-validated">Validé</span>';
+                else if (item.status === 'PROCESSING') badge = '<span class="status-badge status-processing">Traitement</span>';
+                else if (item.status === 'ERROR') badge = '<span class="status-badge status-error">Erreur</span>';
+                return '<tr><td>' + escapeHtml(item.class_name || '—') + '</td>' +
+                    '<td>' + date + '</td><td>' + badge + '</td></tr>';
+            }).join('');
+        }
+
+        function renderChart(perClass, withData, role) {
+            const empty = document.getElementById('chart-empty');
+            if (!withData.length) {
+                empty.style.display = 'block';
+                return;
+            }
+            empty.style.display = 'none';
+
+            // Director: aggregate by level. Teacher: per class.
+            let labels, values;
+            if (role === 'DIRECTOR') {
+                const groups = {};
+                withData.forEach(c => {
+                    const key = c.level && c.level !== '—' ? c.level : c.name;
+                    if (!groups[key]) groups[key] = [];
+                    groups[key].push(c.avg);
+                });
+                labels = Object.keys(groups);
+                values = labels.map(k => groups[k].reduce((s, v) => s + v, 0) / groups[k].length);
+            } else {
+                labels = withData.map(c => c.name);
+                values = withData.map(c => c.avg);
+            }
+
+            const ctx = document.getElementById('class-average-chart').getContext('2d');
+            if (classAverageChart) classAverageChart.destroy();
+            classAverageChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Moyenne / 20',
+                        data: values.map(v => Number(v.toFixed(2))),
+                        backgroundColor: 'rgba(30, 58, 95, 0.78)',
+                        borderColor: '#1E3A5F',
+                        borderRadius: 6,
+                        borderSkipped: false,
+                        maxBarThickness: 46
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, max: 20, grid: { color: 'rgba(15,23,42,0.06)' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
     </script>
 </body>
 </html>

@@ -13,6 +13,7 @@ class Class(Base):
     school_id = Column(Uuid, ForeignKey("schools.id"), nullable=False)
     teacher_id = Column(Uuid, ForeignKey("users.id"), nullable=False)
     academic_year = Column(String(100))
+    level = Column(String(100), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     school = relationship("School", back_populates="classes")

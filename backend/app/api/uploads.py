@@ -5,11 +5,14 @@ from uuid import UUID
 from ..database import get_db
 from ..models.user import User
 from ..models.upload import Upload
-from ..schemas.upload import UploadCreate, UploadUpdate, UploadResponse
+from ..schemas.upload import UploadResponse
 from ..utils.dependencies import get_current_active_user
 from ..services.cloudinary_service import upload_image_from_bytes
 
 router = APIRouter(prefix="/uploads", tags=["Uploads"])
+
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
+ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/jpg", "image/png", "image/webp"}
 
 
 @router.get("/", response_model=List[UploadResponse])
@@ -29,26 +32,37 @@ async def create_upload(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user)
 ):
-    # Read file content
-    file_bytes = await file.read()
-    
-    # Upload to Cloudinary
+    content_type = (file.content_type or "").lower()
+    if content_type not in ALLOWED_IMAGE_TYPES:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Seules les images (JPG, PNG, WEBP) sont acceptées"
+        )
+
+    file_bytes = await file.read(MAX_UPLOAD_BYTES + 1)
+    if not file_bytes:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Le fichier est vide")
+    if len(file_bytes) > MAX_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="Le fichier dépasse la taille maximale autorisée (10 Mo)"
+        )
+
     file_url = upload_image_from_bytes(file_bytes)
     if not file_url:
         raise HTTPException(status_code=500, detail="Failed to upload file")
-    
-    # Create upload record
+
     db_upload = Upload(
         user_id=current_user.id,
-        file_name=file.filename,
+        file_name=file.filename or "upload",
         file_path=file_url,
         file_size=str(len(file_bytes)),
-        mime_type=file.content_type
+        mime_type=content_type
     )
     db.add(db_upload)
     db.commit()
     db.refresh(db_upload)
-    
+
     return db_upload
 
 

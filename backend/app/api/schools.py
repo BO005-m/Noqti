@@ -3,10 +3,10 @@ from sqlalchemy.orm import Session
 from typing import List
 from uuid import UUID
 from ..database import get_db
-from ..models.user import User
+from ..models.user import User, Role
 from ..models.school import School
 from ..schemas.school import SchoolCreate, SchoolUpdate, SchoolResponse
-from ..utils.dependencies import get_current_active_user
+from ..utils.dependencies import get_current_active_user, require_admin
 
 router = APIRouter(prefix="/schools", tags=["Schools"])
 
@@ -18,17 +18,25 @@ def get_schools(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user)
 ):
-    schools = db.query(School).offset(skip).limit(limit).all()
-    return schools
+    if current_user.role == Role.SUPER_ADMIN:
+        return db.query(School).offset(skip).limit(limit).all()
+    if not current_user.school_id:
+        return []
+    return db.query(School).filter(School.id == current_user.school_id).all()
 
 
 @router.post("/", response_model=SchoolResponse, status_code=status.HTTP_201_CREATED)
 def create_school(
     school_data: SchoolCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_active_user)
+    current_user: User = Depends(require_admin)
 ):
-    db_school = School(**school_data.dict())
+    if current_user.role != Role.SUPER_ADMIN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only super administrators can create schools"
+        )
+    db_school = School(**school_data.model_dump())
     db.add(db_school)
     db.commit()
     db.refresh(db_school)
@@ -44,6 +52,8 @@ def get_school(
     school = db.query(School).filter(School.id == school_id).first()
     if not school:
         raise HTTPException(status_code=404, detail="School not found")
+    if current_user.role != Role.SUPER_ADMIN and current_user.school_id != school_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
     return school
 
 
@@ -52,16 +62,18 @@ def update_school(
     school_id: UUID,
     school_data: SchoolUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_active_user)
+    current_user: User = Depends(require_admin)
 ):
     school = db.query(School).filter(School.id == school_id).first()
     if not school:
         raise HTTPException(status_code=404, detail="School not found")
-    
-    update_data = school_data.dict(exclude_unset=True)
+    if current_user.role != Role.SUPER_ADMIN and current_user.school_id != school_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
+
+    update_data = school_data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         setattr(school, field, value)
-    
+
     db.commit()
     db.refresh(school)
     return school
@@ -71,11 +83,23 @@ def update_school(
 def delete_school(
     school_id: UUID,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_active_user)
+    current_user: User = Depends(require_admin)
 ):
+    if current_user.role != Role.SUPER_ADMIN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only super administrators can delete schools"
+        )
     school = db.query(School).filter(School.id == school_id).first()
     if not school:
         raise HTTPException(status_code=404, detail="School not found")
-    db.delete(school)
-    db.commit()
+    try:
+        db.delete(school)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cannot delete school with existing users or classes"
+        )
     return None

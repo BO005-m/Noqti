@@ -1,8 +1,9 @@
-from fastapi import FastAPI, Request
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pathlib import Path
+from sqlalchemy import inspect, text
 from .config import get_settings
 from .database import engine, Base
 from .models import (
@@ -25,20 +26,38 @@ from .api import (
 
 settings = get_settings()
 
-# Create database tables
-Base.metadata.create_all(bind=engine)
+
+def init_database() -> None:
+    """Create tables and apply lightweight additive schema fixes for existing DBs."""
+    Base.metadata.create_all(bind=engine)
+    inspector = inspect(engine)
+    if "classes" in inspector.get_table_names():
+        columns = {col["name"] for col in inspector.get_columns("classes")}
+        if "level" not in columns:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE classes ADD COLUMN level VARCHAR(100) NULL"))
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_database()
+    yield
+
 
 app = FastAPI(
     title="Noqti API",
     description="API for Noqti - Grade management platform",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan,
 )
 
-# CORS middleware
+# CORS middleware: never combine wildcard origins with allow_credentials=True
+cors_origins = [origin.strip() for origin in settings.CORS_ORIGINS.split(",") if origin.strip()]
+allow_all = "*" in cors_origins
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Restrict in production
-    allow_credentials=True,
+    allow_origins=["*"] if allow_all else cors_origins,
+    allow_credentials=not allow_all,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -55,36 +74,49 @@ app.include_router(analytics_router, prefix="/api")
 app.include_router(reports_router, prefix="/api")
 app.include_router(uploads_router, prefix="/api")
 
-# Frontend directory
-frontend_dir = Path(__file__).parent.parent.parent / "frontend"
+# Resolve frontend directory for both local layout (../frontend) and Docker (/app/frontend)
+_repo_frontend = (Path(__file__).parent.parent.parent / "frontend").resolve()
+_app_frontend = (Path(__file__).parent.parent / "frontend").resolve()
+frontend_dir = _repo_frontend if _repo_frontend.exists() else _app_frontend
 
-# Serve index.html as the default landing page
+
+def _safe_frontend_file(relative_path: str) -> Path | None:
+    if not frontend_dir.exists():
+        return None
+    candidate = (frontend_dir / relative_path.lstrip("/")).resolve()
+    if not candidate.is_relative_to(frontend_dir):
+        return None
+    if candidate.is_file():
+        return candidate
+    return None
+
+
 @app.get("/")
 async def root():
-    return FileResponse(frontend_dir / "index.html")
+    index_file = _safe_frontend_file("index.html")
+    if not index_file:
+        raise HTTPException(status_code=404, detail="Frontend not found")
+    return FileResponse(index_file)
 
-# Serve other HTML pages
+
 @app.get("/{page}.html")
 async def serve_html_page(page: str):
-    file_path = frontend_dir / f"{page}.html"
-    if file_path.exists():
-        return FileResponse(file_path)
-    return FileResponse(frontend_dir / "index.html")
+    file_path = _safe_frontend_file(f"{page}.html")
+    if not file_path:
+        raise HTTPException(status_code=404, detail="Page not found")
+    return FileResponse(file_path)
 
-# Serve static files (css, js, images, etc.) - catch-all for non-API routes
+
 @app.middleware("http")
 async def serve_static(request: Request, call_next):
     path = request.url.path
-    # Skip API routes
     if path.startswith("/api"):
         return await call_next(request)
-    
-    # Try to find the file in frontend dir
-    file_path = frontend_dir / path.lstrip("/")
-    if file_path.is_file():
+
+    file_path = _safe_frontend_file(path)
+    if file_path is not None:
         return FileResponse(file_path)
-    
-    # Fallback to API or index.html
+
     return await call_next(request)
 
 

@@ -5,8 +5,13 @@ from uuid import UUID
 from ..database import get_db
 from ..models.user import User
 from ..models.student import Student
+from ..models.grade import Grade
 from ..schemas.student import StudentCreate, StudentUpdate, StudentResponse
-from ..utils.dependencies import get_current_active_user
+from ..utils.dependencies import (
+    get_current_active_user,
+    get_authorized_class,
+    get_authorized_student,
+)
 
 router = APIRouter(prefix="/students", tags=["Students"])
 
@@ -17,8 +22,8 @@ def get_students_by_class(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user)
 ):
-    students = db.query(Student).filter(Student.class_id == class_id).all()
-    return students
+    get_authorized_class(class_id, current_user, db)
+    return db.query(Student).filter(Student.class_id == class_id).all()
 
 
 @router.post("/", response_model=StudentResponse, status_code=status.HTTP_201_CREATED)
@@ -27,7 +32,8 @@ def create_student(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user)
 ):
-    db_student = Student(**student_data.dict())
+    get_authorized_class(student_data.class_id, current_user, db)
+    db_student = Student(**student_data.model_dump())
     db.add(db_student)
     db.commit()
     db.refresh(db_student)
@@ -40,10 +46,7 @@ def get_student(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user)
 ):
-    student = db.query(Student).filter(Student.id == student_id).first()
-    if not student:
-        raise HTTPException(status_code=404, detail="Student not found")
-    return student
+    return get_authorized_student(student_id, current_user, db)
 
 
 @router.put("/{student_id}", response_model=StudentResponse)
@@ -53,14 +56,12 @@ def update_student(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user)
 ):
-    student = db.query(Student).filter(Student.id == student_id).first()
-    if not student:
-        raise HTTPException(status_code=404, detail="Student not found")
-    
-    update_data = student_data.dict(exclude_unset=True)
+    student = get_authorized_student(student_id, current_user, db)
+
+    update_data = student_data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         setattr(student, field, value)
-    
+
     db.commit()
     db.refresh(student)
     return student
@@ -72,9 +73,8 @@ def delete_student(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user)
 ):
-    student = db.query(Student).filter(Student.id == student_id).first()
-    if not student:
-        raise HTTPException(status_code=404, detail="Student not found")
+    student = get_authorized_student(student_id, current_user, db)
+    db.query(Grade).filter(Grade.student_id == student_id).delete(synchronize_session=False)
     db.delete(student)
     db.commit()
     return None

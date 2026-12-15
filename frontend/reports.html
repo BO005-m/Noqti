@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="fr" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="reports">التقارير - Noqti</title>
+    <title>Rapports | Noqti</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="assets/images/noqti-logo.png">
@@ -17,116 +17,85 @@
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/responsive.css">
 </head>
-<body>
+<body data-page="reports">
     <div class="dashboard-layout">
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <a href="dashboard.html" class="logo" style="gap: var(--spacing-sm);">
-                    <img src="assets/images/noqti-logo.png" alt="Noqti Logo" style="max-height: 36px; width: auto;">
-                    <span data-i18n="appName">نقطي</span>
-                </a>
-            </div>
+        <!-- Sidebar (rendered by js/layout.js) -->
+        <aside class="sidebar" id="app-sidebar"></aside>
 
-            <nav class="sidebar-nav">
-                <a href="dashboard.html">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="14" width="7" height="7"></rect>
-                        <rect x="3" y="14" width="7" height="7"></rect>
-                    </svg>
-                    <span data-i18n="dashboard">لوحة التحكم</span>
-                </a>
-                <a href="upload.html">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                        <polyline points="17 8 12 3 7 8"></polyline>
-                        <line x1="12" y1="3" x2="12" y2="15"></line>
-                    </svg>
-                    <span data-i18n="upload">رفع صورة</span>
-                </a>
-                <a href="analytics.html">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="12" y1="20" x2="12" y2="10"></line>
-                        <line x1="18" y1="20" x2="18" y2="4"></line>
-                        <line x1="6" y1="20" x2="6" y2="16"></line>
-                    </svg>
-                    <span data-i18n="analytics">التحليلات</span>
-                </a>
-                <a href="reports.html" class="active">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                    </svg>
-                    <span data-i18n="reports">التقارير</span>
-                </a>
-                <a href="settings.html">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="3"></circle>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                    </svg>
-                    <span data-i18n="settings">الإعدادات</span>
-                </a>
-            </nav>
-        </aside>
+        <!-- Main Column -->
+        <div class="dashboard-main">
+            <!-- Topbar (rendered by js/layout.js) -->
+            <header class="topbar" id="app-topbar"></header>
 
-        <!-- Main Content -->
-        <main class="dashboard-main">
-            <div class="dashboard-header">
-                <div>
-                    <button class="menu-toggle btn btn-outline" style="display: none;" id="menu-toggle">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <line x1="3" y1="12" x2="21" y2="12"></line>
-                            <line x1="3" y1="6" x2="21" y2="6"></line>
-                            <line x1="3" y1="18" x2="21" y2="18"></line>
-                        </svg>
-                    </button>
-                    <h2 data-i18n="reports">التقارير</h2>
-                </div>
-                <select class="lang-selector">
-                    <option value="ar">العربية</option>
-                    <option value="fr">Français</option>
-                    <option value="en">English</option>
-                </select>
-            </div>
-
-            <div class="card">
-                <h3 data-i18n="generateReport">توليد تقرير</h3>
-
-                <div class="form-group">
-                    <label data-i18n="selectClass">اختر الفصل</label>
-                    <select class="form-control" id="class-selector">
-                        <option value="">جار تحميل الفصول...</option>
-                    </select>
+            <div class="page-content">
+                <div class="page-heading">
+                    <div>
+                        <h1>Rapports &amp; Documents <span class="ar">| التقارير والوثائق</span></h1>
+                        <p>Générez des rapports pédagogiques PDF à partir des notes extraites.</p>
+                    </div>
                 </div>
 
-                <div class="form-group">
-                    <label data-i18n="selectExam">اختر الاختبار</label>
-                    <select class="form-control" id="exam-selector" disabled>
-                        <option value="">اختر أولاً الفصل</option>
-                    </select>
-                </div>
+                <div class="dashboard-grid">
+                    <!-- Report generator -->
+                    <div class="card">
+                        <div class="card-title">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                            <span>Générer un rapport</span>
+                        </div>
 
-                <button class="btn btn-primary" id="generate-report-btn" disabled data-i18n="generateReport">توليد التقرير</button>
+                        <div class="form-group">
+                            <label>Choisir la classe</label>
+                            <select class="form-control" id="class-selector">
+                                <option value="">Chargement des classes…</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Choisir l'examen</label>
+                            <select class="form-control" id="exam-selector" disabled>
+                                <option value="">Sélectionnez d'abord une classe</option>
+                            </select>
+                        </div>
+
+                        <button class="btn btn-primary btn-block" id="generate-report-btn" disabled>
+                            <span>Générer le PDF</span>
+                        </button>
+                    </div>
+
+                    <!-- Guidance -->
+                    <div class="card">
+                        <div class="card-title">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                            <span>Comment utiliser</span>
+                        </div>
+                        <div class="insight-item">
+                            <div class="insight-icon up">1</div>
+                            <div><strong>Choisir une classe</strong><span>Sélectionnez la classe concernée par le rapport.</span></div>
+                        </div>
+                        <div class="insight-item">
+                            <div class="insight-icon up">2</div>
+                            <div><strong>Choisir un examen</strong><span>Les examens disponibles s'affichent automatiquement.</span></div>
+                        </div>
+                        <div class="insight-item">
+                            <div class="insight-icon up">3</div>
+                            <div><strong>Générer le PDF</strong><span>Le rapport est téléchargé et prêt à partager.</span></div>
+                        </div>
+                    </div>
+                </div>
             </div>
-        </main>
+        </div>
     </div>
 
     <!-- JavaScript -->
     <script src="js/api.js"></script>
     <script src="js/main.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/layout.js"></script>
     <script>
         let currentClassId = null;
-        let currentGradeSheetId = null;
+        let currentExamLabel = null;
 
         document.addEventListener('DOMContentLoaded', async () => {
-            const menuToggle = document.getElementById('menu-toggle');
-            if (menuToggle) {
-                menuToggle.style.display = 'inline-flex';
-            }
-
             if (!window.noqtiAuth.isAuthenticated()) {
                 window.location.href = 'login.html';
                 return;
@@ -136,7 +105,7 @@
             try {
                 const classes = await apiRequest('/classes');
                 const classSelector = document.getElementById('class-selector');
-                classSelector.innerHTML = '<option value="">اختر الفصل</option>';
+                classSelector.innerHTML = '<option value="">Choisir la classe</option>';
                 classes.forEach(c => {
                     const opt = document.createElement('option');
                     opt.value = c.id;
@@ -146,15 +115,14 @@
 
                 classSelector.addEventListener('change', async (e) => {
                     currentClassId = e.target.value;
-                    currentGradeSheetId = null;
+                    currentExamLabel = null;
                     const examSelector = document.getElementById('exam-selector');
-                    examSelector.innerHTML = '<option value="">جار تحميل الاختبارات...</option>';
+                    examSelector.innerHTML = '<option value="">Chargement des examens…</option>';
 
                     if (currentClassId) {
-                        // Load validated grade sheets for selected class
-                        await loadValidatedSheets(currentClassId);
+                        await loadExams(currentClassId);
                     } else {
-                        examSelector.innerHTML = '<option value="">اختر أولاً الفصل</option>';
+                        examSelector.innerHTML = '<option value="">Sélectionnez d\'abord une classe</option>';
                         examSelector.disabled = true;
                         document.getElementById('generate-report-btn').disabled = true;
                     }
@@ -162,36 +130,40 @@
 
             } catch (e) {
                 console.error('Failed to load classes', e);
-                document.getElementById('class-selector').innerHTML = '<option value="">فشل تحميل الفصول</option>';
+                document.getElementById('class-selector').innerHTML = '<option value="">Erreur de chargement</option>';
             }
 
             document.getElementById('exam-selector').addEventListener('change', (e) => {
-                currentGradeSheetId = e.target.value;
-                document.getElementById('generate-report-btn').disabled = !currentGradeSheetId;
+                currentExamLabel = e.target.value;
+                document.getElementById('generate-report-btn').disabled = !currentExamLabel;
             });
 
-            document.getElementById('generate-report-btn').addEventListener('click', async () => {
-                if (!currentClassId || !currentGradeSheetId) {
-                    alert('يرجى اختيار الفصل والاختبار');
+            const generateBtn = document.getElementById('generate-report-btn');
+            generateBtn.addEventListener('click', async () => {
+                if (!currentClassId || !currentExamLabel) {
+                    showNotification('Veuillez choisir une classe et un examen', 'warning');
                     return;
                 }
+                generateBtn.disabled = true;
                 try {
-                    await generateReport(currentClassId, currentGradeSheetId);
+                    await generateReport(currentClassId, currentExamLabel);
                 } catch (e) {
                     console.error('Failed to generate report', e);
-                    alert('فشل توليد التقرير');
+                    showNotification(e.message || 'Erreur lors de la génération du rapport', 'error');
+                } finally {
+                    generateBtn.disabled = !currentExamLabel;
                 }
             });
         });
 
-        async function loadValidatedSheets(classId) {
+        async function loadExams(classId) {
             const examSelector = document.getElementById('exam-selector');
             try {
-                const sheets = await apiRequest(`/grade-sheets/class/${classId}/validated`);
+                const exams = await apiRequest(`/reports/class/${classId}/exams`);
                 examSelector.innerHTML = '';
 
-                if (sheets.length === 0) {
-                    examSelector.innerHTML = '<option value="">لا توجد اختبارات موثقة لهذا الفصل</option>';
+                if (exams.length === 0) {
+                    examSelector.innerHTML = '<option value="">Aucun examen pour cette classe</option>';
                     examSelector.disabled = true;
                     document.getElementById('generate-report-btn').disabled = true;
                     return;
@@ -199,67 +171,27 @@
 
                 const defaultOption = document.createElement('option');
                 defaultOption.value = '';
-                defaultOption.textContent = 'اختر الاختبار';
+                defaultOption.textContent = 'Choisir l\'examen';
                 examSelector.appendChild(defaultOption);
 
-                sheets.forEach(s => {
+                exams.forEach(examLabel => {
                     const opt = document.createElement('option');
-                    opt.value = s.id;
-                    const date = new Date(s.created_at);
-                    opt.textContent = `تقرير من ${date.toLocaleDateString('ar-SA')}`;
+                    opt.value = examLabel;
+                    opt.textContent = examLabel;
                     examSelector.appendChild(opt);
                 });
 
                 examSelector.disabled = false;
             } catch (e) {
-                console.error('Failed to load sheets', e);
-                examSelector.innerHTML = '<option value="">فشل تحميل الاختبارات</option>';
+                console.error('Failed to load exams', e);
+                examSelector.innerHTML = '<option value="">Erreur de chargement des examens</option>';
                 examSelector.disabled = true;
             }
         }
 
-        async function generateReport(classId, gradeSheetId) {
-            const token = getAuthToken();
-            const url = `${API_BASE_URL}/reports/class/${classId}/pdf?grade_sheet_id=${gradeSheetId}`;
-            const response = await fetch(url, {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
-            });
-
-            if (!response.ok) {
-                throw new Error('Failed to generate report');
-            }
-
-            // Download the pdf
-            const blob = await response.blob();
-            const downloadUrl = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = downloadUrl;
-            a.download = `report-${classId}-${gradeSheetId}.pdf`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            window.URL.revokeObjectURL(downloadUrl);
-
-            showNotification('تم توليد التقرير بنجاح!', 'success');
-        }
-
-        async function apiRequest(endpoint, options = {}) {
-            const token = getAuthToken();
-            const headers = { ...options.headers };
-            if (token) {
-                headers['Authorization'] = `Bearer ${token}`;
-            }
-            const res = await fetch(`${API_BASE_URL}${endpoint}`, {
-                ...options,
-                headers
-            });
-            const data = await res.json();
-            if (!res.ok) {
-                throw new Error(data?.detail || 'Request failed');
-            }
-            return data;
+        async function generateReport(classId, examLabel) {
+            await window.reportsAPI.downloadExamReport(classId, examLabel);
+            showNotification('Rapport généré avec succès', 'success');
         }
     </script>
 </body>

@@ -7,15 +7,17 @@ from uuid import UUID
 class ClassBase(BaseModel):
     name: str
     academic_year: Optional[str] = None
+    level: Optional[str] = None
 
 
 class ClassCreate(ClassBase):
-    school_id: UUID
-    teacher_id: UUID
+    pass
 
 
 class ClassUpdate(ClassBase):
     name: Optional[str] = None
+    academic_year: Optional[str] = None
+    level: Optional[str] = None
 
 
 class ClassResponse(ClassBase):

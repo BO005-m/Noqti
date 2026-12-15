@@ -2,64 +2,82 @@
    Noqti - Responsive Styles
    ======================================== */
 
+/* ---- Tablet / small laptop ---- */
 @media (max-width: 1024px) {
     .sidebar {
         transform: translateX(-100%);
-        z-index: 200;
+        z-index: 300;
+        box-shadow: var(--shadow-lg);
     }
-    
+
     html[dir="rtl"] .sidebar {
         transform: translateX(100%);
     }
-    
+
     .sidebar.open {
         transform: translateX(0);
     }
-    
-    .dashboard-main {
-        margin-left: 0 !important;
-        margin-right: 0 !important;
+
+    html[dir="ltr"] .dashboard-main { margin-left: 0; }
+    html[dir="rtl"] .dashboard-main { margin-right: 0; }
+
+    .menu-toggle { display: inline-flex; }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
     }
-    
-    .menu-toggle {
-        display: block;
-    }
+
+    .topbar-search { max-width: none; }
 }
 
+/* ---- Mobile ---- */
 @media (max-width: 768px) {
     h1 { font-size: 2rem; }
-    h2 { font-size: 1.5rem; }
-    
+    h2 { font-size: 1.4rem; }
+
     .hero h1 { font-size: 2rem; }
-    
-    .nav-links {
-        display: none;
-    }
-    
+    .hero-brand h1 { font-size: 2.75rem; }
+
+    .nav-links { display: none; }
+
     .header-actions .btn {
         padding: var(--spacing-sm) var(--spacing-md);
-        font-size: 0.875rem;
+        font-size: 0.85rem;
     }
+
+    /* Topbar collapses: hide search + lang, keep bell + avatar */
+    .topbar { gap: var(--spacing-md); padding: 0 var(--spacing-lg); }
+    .topbar-search { display: none; }
+    .topbar-lang { display: none; }
+    .topbar-user-info { display: none; }
+
+    .page-content { padding: var(--spacing-lg); }
+
+    .page-heading h1 { font-size: 1.35rem; }
+
+    .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: var(--spacing-md);
+    }
+
+    .stat-card h3 { font-size: 1.4rem; }
 }
 
+/* ---- Small mobile ---- */
 @media (max-width: 480px) {
-    .container {
-        padding: 0 var(--spacing-md);
-    }
-    
-    .card {
-        padding: var(--spacing-lg);
-    }
-    
-    .btn-lg {
-        width: 100%;
-    }
-    
-    .hero-actions {
-        flex-direction: column;
-    }
-    
-    .hero-actions .btn {
-        width: 100%;
-    }
+    .container { padding: 0 var(--spacing-md); }
+
+    .card { padding: var(--spacing-lg); }
+
+    .btn-lg { width: 100%; }
+
+    .hero-actions { flex-direction: column; }
+    .hero-actions .btn { width: 100%; }
+
+    .stats-grid { grid-template-columns: 1fr; }
+
+    .page-heading-actions { width: 100%; }
+    .page-heading-actions .btn { flex: 1; }
+
+    .auth-card { padding: var(--spacing-xl); }
 }

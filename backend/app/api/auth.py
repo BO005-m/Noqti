@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from datetime import timedelta
 from ..database import get_db
 from ..models.user import User
+from ..models.school import School
 from ..schemas.user import UserCreate, UserResponse, Token
 from ..utils.security import (
     verify_password,
@@ -18,6 +19,10 @@ logger = logging.getLogger(__name__)
 
 settings = get_settings()
 router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+# Default school used to link self-registered teachers, so they can create
+# classes right away (class creation requires a school).
+DEFAULT_SCHOOL_NAME = "مدرسة افتراضية"
 
 
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
@@ -33,12 +38,20 @@ def register(user_data: UserCreate, db: Session = Depends(get_db)):
                 detail="Email already registered"
             )
         
+        # Ensure a default school exists and link the new user to it
+        default_school = db.query(School).filter(School.name == DEFAULT_SCHOOL_NAME).first()
+        if not default_school:
+            default_school = School(name=DEFAULT_SCHOOL_NAME)
+            db.add(default_school)
+            db.flush()
+
         # Create new user
         hashed_password = get_password_hash(user_data.password)
         db_user = User(
             email=user_data.email,
             name=user_data.name,
-            password_hash=hashed_password
+            password_hash=hashed_password,
+            school_id=default_school.id
         )
         db.add(db_user)
         db.commit()
@@ -47,12 +60,12 @@ def register(user_data: UserCreate, db: Session = Depends(get_db)):
         return db_user
     except HTTPException:
         raise
-    except Exception as e:
-        logger.error(f"Unexpected error during registration for {user_data.email}: {e}")
+    except Exception:
+        logger.exception(f"Unexpected error during registration for {user_data.email}")
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Registration failed: {str(e)}"
+            detail="Registration failed"
         )
 
 
@@ -89,9 +102,9 @@ def login(
         return {"access_token": access_token, "token_type": "bearer"}
     except HTTPException:
         raise
-    except Exception as e:
-        logger.error(f"Unexpected error during login for {form_data.username}: {e}")
+    except Exception:
+        logger.exception(f"Unexpected error during login for {form_data.username}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Login failed: {str(e)}"
+            detail="Login failed"
         )
