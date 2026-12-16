@@ -27,7 +27,17 @@
         grid-template-columns: 1fr;
     }
 
+    .stats-grid-5 {
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    }
+
     .topbar-search { max-width: none; }
+}
+
+@media (max-width: 900px) {
+    .grid-2 {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* ---- Mobile ---- */
@@ -45,10 +55,9 @@
         font-size: 0.85rem;
     }
 
-    /* Topbar collapses: hide search + lang, keep bell + avatar */
-    .topbar { gap: var(--spacing-md); padding: 0 var(--spacing-lg); }
+    /* Topbar collapses: hide search + user text, keep lang, bell & avatar */
+    .topbar { gap: var(--spacing-sm); padding: 0 var(--spacing-md); }
     .topbar-search { display: none; }
-    .topbar-lang { display: none; }
     .topbar-user-info { display: none; }
 
     .page-content { padding: var(--spacing-lg); }

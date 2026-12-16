@@ -9,7 +9,12 @@ from uuid import UUID
 from ..database import get_db
 from ..models.user import User
 from ..utils.dependencies import get_current_active_user, get_authorized_class
-from ..services.report_service import generate_class_report_pdf, generate_class_report_for_sheet_pdf, generate_exam_report_pdf
+from ..services.report_service import (
+    _html_to_pdf_bytes,
+    generate_class_report_for_sheet_html,
+    generate_class_report_html,
+    generate_exam_report_html,
+)
 from ..services.analytics_service import get_class_exam_labels
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
@@ -41,9 +46,18 @@ def get_exam_report_pdf(
 ):
     """Generate and download a report for a specific exam"""
     get_authorized_class(class_id, current_user, db)
-    pdf_bytes = generate_exam_report_pdf(db, class_id, exam_label)
+    html_content = generate_exam_report_html(db, class_id, exam_label)
+    if not html_content:
+        raise HTTPException(
+            status_code=404,
+            detail="Aucune note validée trouvée pour cet examen"
+        )
+    pdf_bytes = _html_to_pdf_bytes(html_content)
     if not pdf_bytes:
-        raise HTTPException(status_code=404, detail="Report could not be generated")
+        raise HTTPException(
+            status_code=500,
+            detail="Échec de la génération du PDF"
+        )
     utf8_name = f"exam-report-{class_id}-{exam_label}.pdf"
     ascii_name = f"exam-report-{class_id}.pdf"
     return StreamingResponse(
@@ -62,12 +76,21 @@ def get_class_report_pdf(
 ):
     get_authorized_class(class_id, current_user, db)
     if grade_sheet_id:
-        pdf_bytes = generate_class_report_for_sheet_pdf(db, class_id, grade_sheet_id)
+        html_content = generate_class_report_for_sheet_html(db, class_id, grade_sheet_id)
     else:
-        pdf_bytes = generate_class_report_pdf(db, class_id)
+        html_content = generate_class_report_html(db, class_id)
 
+    if not html_content:
+        raise HTTPException(
+            status_code=404,
+            detail="Aucune donnée disponible pour générer ce rapport"
+        )
+    pdf_bytes = _html_to_pdf_bytes(html_content)
     if not pdf_bytes:
-        raise HTTPException(status_code=404, detail="Report could not be generated")
+        raise HTTPException(
+            status_code=500,
+            detail="Échec de la génération du PDF"
+        )
 
     filename = f"class-report-{class_id}" + (f"-sheet-{grade_sheet_id}" if grade_sheet_id else "") + ".pdf"
     return StreamingResponse(

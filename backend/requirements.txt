@@ -16,4 +16,4 @@ opencv-python-headless==4.10.0.84
 numpy==2.1.2
 weasyprint==62.3
 python-dotenv==1.0.1
-google-generativeai==0.8.6
+requests==2.34.2

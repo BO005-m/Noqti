@@ -134,6 +134,10 @@
         const roleInfo = ROLE_LABEL[role];
         const name = (user && user.name) ? user.name : 'Utilisateur';
 
+        const lang = window.noqtiI18n ? window.noqtiI18n.getLang() : 'fr';
+        const frActive = lang === 'fr' ? ' active' : '';
+        const arActive = lang === 'ar' ? ' active' : '';
+
         el.innerHTML =
             '<button class="menu-toggle" id="menu-toggle" aria-label="Menu">' + svg('menu', 22) + '</button>' +
             '<div class="topbar-search">' + svg('search', 18) +
@@ -141,7 +145,7 @@
             '</div>' +
             '<div class="topbar-actions">' +
                 '<button class="topbar-lang" id="topbar-lang" type="button" title="Bascule FR / AR">' +
-                    '<span class="lang-opt active">FR</span><span class="lang-opt">AR</span>' +
+                    '<span class="lang-opt' + frActive + '">FR</span><span class="lang-opt' + arActive + '">AR</span>' +
                 '</button>' +
                 '<button class="icon-btn" id="topbar-help" type="button" title="Aide">' + svg('help', 20) + '</button>' +
                 '<button class="icon-btn" id="topbar-bell" type="button" title="Notifications">' + svg('bell', 20) +
@@ -158,8 +162,8 @@
         const langBtn = document.getElementById('topbar-lang');
         if (langBtn) {
             langBtn.addEventListener('click', function () {
-                if (window.showNotification) {
-                    window.showNotification('Bascule FR / AR bientôt disponible', 'info');
+                if (window.noqtiI18n) {
+                    window.noqtiI18n.toggleLang();
                 }
             });
         }

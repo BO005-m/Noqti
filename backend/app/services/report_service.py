@@ -3,6 +3,11 @@ from typing import Optional
 from uuid import UUID
 import html
 import io
+import os
+import re
+import shutil
+import subprocess
+import tempfile
 from ..models.class_ import Class
 from ..models.student import Student
 from ..models.grade import Grade
@@ -10,19 +15,123 @@ from ..models.grade_sheet import GradeSheet
 from .analytics_service import get_class_analytics
 
 
+# ─── Conversion HTML -> PDF (WeasyPrint -> Edge/Chrome -> Pillow) ───────────
+_WINDOWS_BROWSER_PATHS = (
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+)
+
+
+def _find_headless_browser() -> Optional[str]:
+    for path in _WINDOWS_BROWSER_PATHS:
+        if os.path.exists(path):
+            return path
+    for cmd in ("msedge", "google-chrome", "chromium", "chromium-browser"):
+        found = shutil.which(cmd)
+        if found:
+            return found
+    return None
+
+
+def _render_pdf_with_browser(html_content: str) -> Optional[bytes]:
+    browser = _find_headless_browser()
+    if not browser:
+        return None
+    with tempfile.TemporaryDirectory() as tmpdir:
+        html_path = os.path.join(tmpdir, "report.html")
+        pdf_path = os.path.join(tmpdir, "report.pdf")
+        profile_dir = os.path.join(tmpdir, "profile")
+        with open(html_path, "w", encoding="utf-8") as f:
+            f.write(html_content)
+        file_url = "file:///" + html_path.replace(os.sep, "/")
+        res = subprocess.run(
+            [
+                browser,
+                "--headless=new",
+                "--disable-gpu",
+                "--no-sandbox",
+                "--disable-extensions",
+                "--disable-background-networking",
+                "--no-first-run",
+                "--no-default-browser-check",
+                "--no-pdf-header-footer",
+                f"--user-data-dir={profile_dir}",
+                f"--print-to-pdf={pdf_path}",
+                file_url,
+            ],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        if res.returncode == 0 and os.path.exists(pdf_path) and os.path.getsize(pdf_path) > 0:
+            with open(pdf_path, "rb") as f:
+                return f.read()
+    return None
+
+
+def _render_pdf_with_pillow(html_content: str) -> Optional[bytes]:
+    from PIL import Image, ImageDraw, ImageFont
+
+    text = re.sub(r"<style[\s\S]*?</style>", "", html_content, flags=re.IGNORECASE)
+    text = re.sub(r"<(tr|p|h1|h2|h3|div|li)[^>]*>", "\n", text, flags=re.IGNORECASE)
+    text = re.sub(r"<(th|td)[^>]*>", " | ", text, flags=re.IGNORECASE)
+    text = re.sub(r"<[^>]+>", "", text)
+    lines = [html.unescape(line).strip() for line in text.splitlines() if line.strip()]
+
+    img = Image.new("RGB", (1240, max(1754, 120 + len(lines) * 34)), "white")
+    draw = ImageDraw.Draw(img)
+    font = None
+    for font_path in (r"C:\Windows\Fonts\arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
+        if os.path.exists(font_path):
+            font = ImageFont.truetype(font_path, 22)
+            break
+    if font is None:
+        font = ImageFont.load_default()
+
+    y = 60
+    for line in lines:
+        draw.text((60, y), line[:110], fill="black", font=font)
+        y += 32
+
+    out = io.BytesIO()
+    img.save(out, format="PDF")
+    return out.getvalue()
+
+
+def _html_to_pdf_bytes(html_content: str) -> Optional[bytes]:
+    if not html_content:
+        return None
+    try:
+        from weasyprint import HTML
+
+        pdf_bytes = io.BytesIO()
+        HTML(string=html_content).write_pdf(pdf_bytes)
+        data = pdf_bytes.getvalue()
+        if data:
+            return data
+    except Exception as e:
+        print(f"WeasyPrint unavailable, falling back to headless browser: {e}")
+
+    try:
+        browser_pdf = _render_pdf_with_browser(html_content)
+        if browser_pdf:
+            return browser_pdf
+    except Exception as e:
+        print(f"Browser PDF fallback error: {e}")
+
+    try:
+        return _render_pdf_with_pillow(html_content)
+    except Exception as e:
+        print(f"Pillow PDF fallback error: {e}")
+        return None
+
+
 # ─── Filtre qualité des noms ────────────────────────────────────────────────
 def _is_valid_student_name(name: str) -> bool:
-    """Rejeter les noms qui sont clairement des artefacts OCR."""
-    if not name or len(name.strip()) < 3:
-        return False
-    # Rejeter les noms qui ne contiennent que des majuscules isolées (ex: "AL", "IR")
-    stripped = name.strip()
-    if len(stripped) <= 2:
-        return False
-    # Rejeter si le nom contient des parenthèses (artefact OCR ex: "D )10 LAHRACH, Ali")
-    if ")" in stripped or "(" in stripped:
-        return False
-    return True
+    """Rejeter uniquement les noms vides."""
+    return bool(name and name.strip())
 
 
 # ─── Dédoublonnage : garder une seule note par étudiant par examen ──────────
@@ -114,15 +223,7 @@ def generate_class_report_pdf(db: Session, class_id: UUID) -> Optional[bytes]:
     html_content = generate_class_report_html(db, class_id)
     if not html_content:
         return None
-    try:
-        from weasyprint import HTML
-        pdf_bytes = io.BytesIO()
-        HTML(string=html_content).write_pdf(pdf_bytes)
-        pdf_bytes.seek(0)
-        return pdf_bytes.read()
-    except Exception as e:
-        print(f"PDF generation error: {e}")
-        return None
+    return _html_to_pdf_bytes(html_content)
 
 
 # ─── Rapport par examen (corrigé) ────────────────────────────────────────────
@@ -295,15 +396,7 @@ def generate_exam_report_pdf(db: Session, class_id: UUID, exam_label: str) -> Op
     html_content = generate_exam_report_html(db, class_id, exam_label)
     if not html_content:
         return None
-    try:
-        from weasyprint import HTML
-        pdf_bytes = io.BytesIO()
-        HTML(string=html_content).write_pdf(pdf_bytes)
-        pdf_bytes.seek(0)
-        return pdf_bytes.read()
-    except Exception as e:
-        print(f"PDF generation error for exam {exam_label}: {e}")
-        return None
+    return _html_to_pdf_bytes(html_content)
 
 
 # ─── Rapport par feuille spécifique ──────────────────────────────────────────
@@ -404,12 +497,4 @@ def generate_class_report_for_sheet_pdf(db: Session, class_id: UUID, grade_sheet
     html_content = generate_class_report_for_sheet_html(db, class_id, grade_sheet_id)
     if not html_content:
         return None
-    try:
-        from weasyprint import HTML
-        pdf_bytes = io.BytesIO()
-        HTML(string=html_content).write_pdf(pdf_bytes)
-        pdf_bytes.seek(0)
-        return pdf_bytes.read()
-    except Exception as e:
-        print(f"PDF generation error: {e}")
-        return None
+    return _html_to_pdf_bytes(html_content)

@@ -239,7 +239,8 @@ const reportsAPI = {
         }
         
         if (!response.ok) {
-            throw new Error('Failed to download report');
+            const errData = await response.json().catch(() => null);
+            throw new Error(errData?.detail || 'Erreur lors de la génération du rapport');
         }
         
         const blob = await response.blob();

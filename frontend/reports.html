@@ -58,7 +58,10 @@
                         </div>
 
                         <button class="btn btn-primary btn-block" id="generate-report-btn" disabled>
-                            <span>Générer le PDF</span>
+                            <span>Générer le PDF de l'examen</span>
+                        </button>
+                        <button class="btn btn-outline btn-block mt-2" id="generate-class-report-btn" disabled>
+                            <span>Télécharger le rapport global de classe</span>
                         </button>
                     </div>
 
@@ -69,15 +72,15 @@
                             <span>Comment utiliser</span>
                         </div>
                         <div class="insight-item">
-                            <div class="insight-icon up">1</div>
+                            <div class="insight-icon step">1</div>
                             <div><strong>Choisir une classe</strong><span>Sélectionnez la classe concernée par le rapport.</span></div>
                         </div>
                         <div class="insight-item">
-                            <div class="insight-icon up">2</div>
+                            <div class="insight-icon step">2</div>
                             <div><strong>Choisir un examen</strong><span>Les examens disponibles s'affichent automatiquement.</span></div>
                         </div>
                         <div class="insight-item">
-                            <div class="insight-icon up">3</div>
+                            <div class="insight-icon step">3</div>
                             <div><strong>Générer le PDF</strong><span>Le rapport est téléchargé et prêt à partager.</span></div>
                         </div>
                     </div>
@@ -120,11 +123,13 @@
                     examSelector.innerHTML = '<option value="">Chargement des examens…</option>';
 
                     if (currentClassId) {
+                        document.getElementById('generate-class-report-btn').disabled = false;
                         await loadExams(currentClassId);
                     } else {
                         examSelector.innerHTML = '<option value="">Sélectionnez d\'abord une classe</option>';
                         examSelector.disabled = true;
                         document.getElementById('generate-report-btn').disabled = true;
+                        document.getElementById('generate-class-report-btn').disabled = true;
                     }
                 });
 
@@ -152,6 +157,24 @@
                     showNotification(e.message || 'Erreur lors de la génération du rapport', 'error');
                 } finally {
                     generateBtn.disabled = !currentExamLabel;
+                }
+            });
+
+            const generateClassBtn = document.getElementById('generate-class-report-btn');
+            generateClassBtn.addEventListener('click', async () => {
+                if (!currentClassId) {
+                    showNotification('Veuillez choisir une classe', 'warning');
+                    return;
+                }
+                generateClassBtn.disabled = true;
+                try {
+                    await window.reportsAPI.downloadClassReport(currentClassId);
+                    showNotification('Rapport global généré avec succès', 'success');
+                } catch (e) {
+                    console.error('Failed to generate class report', e);
+                    showNotification(e.message || 'Erreur lors de la génération du rapport', 'error');
+                } finally {
+                    generateClassBtn.disabled = !currentClassId;
                 }
             });
         });

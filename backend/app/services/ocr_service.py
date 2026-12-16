@@ -346,6 +346,7 @@ def process_grade_sheet(image_bytes: bytes) -> Dict[str, Any]:
     """
 
     # --- Tentative 1 : Gemini AI ---
+    gemini_error: Optional[str] = None
     if get_settings().GEMINI_API_KEY:
         try:
             from .gemini_service import extract_grades_with_gemini_bytes
@@ -353,6 +354,7 @@ def process_grade_sheet(image_bytes: bytes) -> Dict[str, Any]:
             gemini_data = extract_grades_with_gemini_bytes(image_bytes)
             return _build_result_from_gemini(gemini_data)
         except Exception as exc:
+            gemini_error = str(exc)
             print(f"Gemini extraction a échoué, fallback Tesseract : {exc}")
 
     # --- Tentative 2 : Tesseract OCR (fallback) ---
@@ -401,11 +403,18 @@ def process_grade_sheet(image_bytes: bytes) -> Dict[str, Any]:
     except Exception as exc:
         message = str(exc)
         if "tesseract" in message.lower():
-            message = (
-                "Tesseract OCR n'est pas installé. "
-                "Installez-le (Windows: https://github.com/UB-Mannheim/tesseract/wiki) "
-                "ou utilisez Docker."
-            )
+            if gemini_error:
+                message = (
+                    f"Gemini OCR a échoué ({gemini_error}) et Tesseract OCR n'est pas installé."
+                )
+            else:
+                message = (
+                    "Tesseract OCR n'est pas installé. "
+                    "Installez-le (Windows: https://github.com/UB-Mannheim/tesseract/wiki) "
+                    "ou configurez GEMINI_API_KEY."
+                )
+        elif gemini_error:
+            message = f"Gemini OCR ({gemini_error}) / Tesseract ({message})"
         print(f"OCR Service Error: {exc}")
         return {
             "success": False,

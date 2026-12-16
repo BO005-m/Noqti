@@ -2,6 +2,7 @@ import os
 import sys
 import unittest
 from datetime import datetime, timedelta, timezone
+from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
 from fastapi import HTTPException
@@ -346,6 +347,47 @@ class BackendSecurityAndLogicTests(unittest.TestCase):
             {"EXAMEN 1": 14.5, "EXAMEN 2": None, "EXAMEN 3": None, "EXAMEN 4": None},
         )
         self.assertIn("your-cloud-name", _PLACEHOLDER_VALUES)
+
+    def test_gemini_rest_fallback_uses_header_and_retries_on_503(self):
+        from app.services.gemini_service import extract_grades_with_gemini_bytes
+
+        resp_503 = MagicMock(ok=False, status_code=503, text="overloaded")
+        resp_503.json.return_value = {"error": {"message": "overloaded"}}
+
+        resp_200 = MagicMock(ok=True, status_code=200)
+        resp_200.json.return_value = {
+            "candidates": [
+                {
+                    "content": {
+                        "parts": [
+                            {"text": '{"students": [{"name": "Ali", "scores": [15.5]}]}'}
+                        ]
+                    }
+                }
+            ]
+        }
+
+        with patch("app.services.gemini_service.time.sleep", return_value=None), patch(
+            "app.services.gemini_service.requests.post", side_effect=[resp_503, resp_200]
+        ) as mock_post, patch("app.services.gemini_service.get_settings") as mock_settings:
+            mock_settings.return_value = MagicMock(
+                GEMINI_API_KEY="test-key",
+                GEMINI_MODEL="gemini-3.5-flash-lite",
+            )
+            result = extract_grades_with_gemini_bytes(b"\x89PNG\r\n\x1a\nfake")
+
+        self.assertEqual(result["students"][0]["name"], "Ali")
+        self.assertEqual(mock_post.call_count, 2)
+        first_call = mock_post.call_args_list[0]
+        self.assertEqual(first_call.kwargs["headers"]["x-goog-api-key"], "test-key")
+        self.assertNotIn("params", first_call.kwargs)
+
+    def test_pdf_generation_falls_back_when_weasyprint_missing(self):
+        from app.services.report_service import _html_to_pdf_bytes
+
+        pdf_bytes = _html_to_pdf_bytes("<html><body><h1>Test</h1></body></html>")
+        self.assertIsNotNone(pdf_bytes)
+        self.assertTrue(pdf_bytes.startswith(b"%PDF-"))
 
 
 if __name__ == "__main__":

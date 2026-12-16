@@ -22,10 +22,16 @@
         <div class="auth-card">
             <!-- Logo and Branding -->
             <div class="auth-brand">
+                <div style="width: 100%; display: flex; justify-content: flex-end;">
+                    <button class="topbar-lang" type="button" onclick="window.noqtiI18n && window.noqtiI18n.toggleLang()" title="Bascule FR / AR">
+                        <span class="lang-opt" data-lang-opt="fr">FR</span>
+                        <span class="lang-opt" data-lang-opt="ar">AR</span>
+                    </button>
+                </div>
                 <div class="auth-logo">
                     <img src="assets/images/noqti-logo.png" alt="Logo Noqti">
                 </div>
-                <h1 class="auth-title">Noqti | نقطي</h1>
+                <h1 class="auth-title">Noqti | <span class="ar" style="color: var(--gold-dark);">نقطي</span></h1>
                 <p class="auth-subtitle">Plateforme Éducative · De l'image au rapport</p>
             </div>
             
